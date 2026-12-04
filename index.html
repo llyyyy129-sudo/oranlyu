@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101114">
+<title>Welcome to OranLyu</title>
+<meta name="description" content="Welcome to OranLyu — a place for ideas and new beginnings.">
+<style>
+:root{color-scheme:dark;font-family:Inter,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:#101114;color:#f8f6f2}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;overflow-x:hidden;background:radial-gradient(ellipse at 50% 35%,#3b2518 0%,#181719 38%,#101114 75%)}
+header,footer{padding:clamp(22px,5vw,56px);display:flex;align-items:center;justify-content:space-between}
+.brand{font-size:21px;font-weight:750;letter-spacing:-.7px}.brand span,.accent{color:#ff9648}
+.status{color:#a7a4a0;font-size:12px;letter-spacing:.08em;display:flex;gap:8px;align-items:center}.dot{width:7px;height:7px;border-radius:50%;background:#ff9648;box-shadow:0 0 15px #ff9648}
+main{position:relative;display:grid;place-items:center;padding:40px 22px;text-align:center;isolation:isolate}
+main::before,main::after{content:"";position:absolute;z-index:-1;pointer-events:none;width:min(78vw,560px);aspect-ratio:1;border:1px solid #ff96481c;border-radius:50%;transform:rotate(-25deg) scaleY(.65)}
+main::after{width:min(90vw,720px);border-color:#ff964811;transform:rotate(25deg) scaleY(.65)}
+.hero{animation:appear 1s ease-out both;max-width:100%}.eyebrow{font-size:11px;letter-spacing:.32em;color:#ffad70;font-weight:650;margin-bottom:26px}
+.mark{width:68px;height:68px;margin:0 auto 34px;border:1px solid #ff96485c;border-radius:22px;display:grid;place-items:center;background:linear-gradient(145deg,#ff96482a,#ff964806);box-shadow:0 10px 60px #ff96481a}
+h1{font-size:clamp(39px,8.5vw,100px);font-weight:750;line-height:1.04;letter-spacing:-.065em;margin:0;text-wrap:balance}
+h1 span{display:inline-block}p{margin:24px 0 0;font-size:clamp(17px,3vw,26px);font-weight:400;color:#d4ceca;letter-spacing:.05em}
+.rule{margin:36px auto 0;width:44px;height:2px;background:#ff9648;border-radius:2px}
+footer{font-size:12px;color:#92908d;gap:12px;flex-wrap:wrap}footer a{color:inherit;text-decoration:none}
+@keyframes appear{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.hero{animation:none}}@media(max-width:480px){.status{font-size:10px}header,footer{padding:22px}.mark{margin-bottom:26px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><span>Oran</span>Lyu.</div><div class="status"><span class="dot"></span> A NEW BEGINNING</div></header>
+<main><section class="hero" aria-labelledby="welcome"><div class="mark" aria-hidden="true"><svg width="40" height="40" viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="13" stroke="#ff9648" stroke-width="3"/><path d="M20 7L33 20L20 33L7 20Z" stroke="#ffb57e" stroke-width="1.5"/><circle cx="20" cy="20" r="3" fill="#ff9648"/></svg></div><div class="eyebrow">WELCOME TO MY WORLD</div><h1 id="welcome" lang="en">Welcome to<br><span class="accent">OranLyu.</span></h1><p>欢迎你来到 OranLyu</p><div class="rule"></div></section></main>
+<footer><span>© 2026 OranLyu</span><a href="/">oranlyu.com</a></footer>
+</body></html>
