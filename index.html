@@ -16,11 +16,17 @@ section.block{padding:55px 0;border-top:1px solid var(--line)}.section-top{displ
 .login{max-width:430px;margin:0 auto;background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:28px;display:grid;gap:15px}.login label{display:grid;gap:5px;font-size:13px;color:var(--sub)}.login input{width:100%;padding:11px 13px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}.login .error{color:#a23932;font-size:13px}.login p{font-size:13px}.music-switch{position:fixed;z-index:10;right:22px;bottom:22px;border:1px solid var(--line);background:var(--paper);color:var(--accent);border-radius:50%;width:46px;height:46px;display:grid;place-items:center;box-shadow:0 6px 22px #6c483c22}.music-switch svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}.music-switch[aria-pressed=true] .slash{display:none}.music-source{position:fixed;left:-10000px;top:0;width:330px;height:86px;border:0;pointer-events:none}
 @media(max-width:720px){.wrap{width:calc(100% - 32px)}header{padding:17px 0}nav{gap:12px;font-size:12px}.hero{grid-template-columns:1fr;gap:25px;padding:48px 0 38px}.hero-art{min-height:300px}.arch{height:300px;width:245px}.tag{right:10%;bottom:0}.section-top{align-items:start;flex-direction:column}.counter-grid{gap:7px}.counter{padding:16px 5px}.counter small{font-size:11px}.memory-grid{grid-template-columns:repeat(2,1fr);gap:9px}.memory{padding:17px;min-height:165px}.event{grid-template-columns:86px 1fr;gap:10px}.event time{font-size:14px}.event-body{padding-left:19px}.block{padding:38px 0!important}footer{padding-right:50px}.music-switch{right:14px;bottom:14px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.wrap{transition:opacity .65s cubic-bezier(.4,0,.2,1),transform .65s cubic-bezier(.4,0,.2,1);will-change:auto}
+.wrap.is-leaving{opacity:0;transform:translateY(-9px);pointer-events:none}
+.wrap.is-arriving{opacity:0;transform:translateY(14px)}
+.wrap.is-entering{transition:opacity .9s cubic-bezier(.2,.65,.3,1),transform .9s cubic-bezier(.2,.65,.3,1)}
+.login button:disabled{opacity:.7;cursor:wait}
+@media(prefers-reduced-motion:reduce){.wrap{transition:none!important;transform:none!important}}
 </style>
 </head>
 <body>
-<div class="wrap">
-<header><a class="brand" href="/">Oran<span>Lyu.</span></a><nav id="private-nav" hidden><a href="#story">我们的故事</a><a href="#memories">回忆</a><form action="/logout" method="post"><button type="submit" class="text-button">退出</button></form></nav><nav id="public-nav"><a href="#login">家庭入口 ↗</a></nav></header>
+<div class="wrap" id="top">
+<header><a class="brand" href="#top" aria-label="返回顶部">Oran<span>Lyu.</span></a><nav id="private-nav" hidden><a href="#story">我们的故事</a><a href="#memories">回忆</a><form action="/logout" method="post"><button type="submit" class="text-button">退出</button></form></nav><nav id="public-nav"><a href="#login">家庭入口 ↗</a></nav></header>
 <main>
 <section class="hero"><div class="hero-copy"><span class="eyebrow">A little corner of the world, just for us</span><h1 class="serif">Our little<br><em>world.</em></h1><p>记录我们的故事，收藏我们的幸福。<br>在平凡的日子里，把每一个值得记住的瞬间留给未来的我们。</p><p id="names" hidden></p><a class="button" id="hero-link" href="#login">进入我们的小世界　→</a></div><div class="hero-art" aria-hidden="true"><div class="arch"><div class="art-center"><span class="heart">♡</span><strong>You, me &amp; forever.</strong><small>OUR STORY / OUR FAMILY</small></div></div><span class="tag">Made with love.</span></div></section>
 <div id="public-content"><section class="block" id="login"><div class="login"><span class="eyebrow">Private family space</span><h2 class="serif">欢迎回家</h2><p class="muted">这是只属于我们的小世界。请登录后查看家庭回忆。</p><form method="post" action="/login" class="login-fields" style="display:grid;gap:13px"><label>账号<input name="username" autocomplete="username" required maxlength="80"></label><label>密码<input type="password" name="password" autocomplete="current-password" required maxlength="256"></label><p class="error" role="alert">__LOGIN_ERROR__</p><button class="button" type="submit">开启我们的回忆</button></form></div></section></div>
@@ -36,10 +42,44 @@ section.block{padding:55px 0;border-top:1px solid var(--line)}.section-top{displ
 <button class="music-switch" type="button" aria-label="开启背景音乐" aria-pressed="false" title="开启音乐"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="18" cy="16" rx="3" ry="2"/><path class="slash" d="M3 3l18 18"/></svg></button>
 <script id="family-data" type="application/json">__FAMILY_DATA__</script>
 <script>
-(function(){const d=JSON.parse(document.getElementById('family-data').textContent), el=id=>document.getElementById(id);const fmt=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'});function calendar(){const p=Object.fromEntries(fmt.formatToParts(new Date()).map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day}el('year').textContent=calendar().slice(0,4);
-if(d){el('public-content').hidden=true;el('public-nav').hidden=true;el('private-content').hidden=false;el('private-nav').hidden=false;el('hero-link').href='#story';el('hero-link').textContent='翻开我们的故事 →';el('names').hidden=false;el('names').textContent=d.names;el('baby-counter-label').textContent=d.baby+'出生以来';el('baby-event').textContent=d.baby+'来到我们的世界';el('baby-card').textContent=d.baby+'成长日记';el('pet-card').textContent=d.pet+'的小世界';
-const keys=['met','love','birth'];const iso=x=>/^\d{4}-\d{2}-\d{2}$/.test(x||'')?x:null;const dateMs=x=>Date.parse(x+'T00:00:00Z');for(const k of keys){const x=iso(d[k]);const label=x?x.replaceAll('-','.'):'待填写';el(k+'-date').textContent=label;el(k+'-event').textContent=label}function update(){const today=calendar();for(const k of keys){const x=iso(d[k]);el(k+'-days').textContent=x?Math.max(0,Math.round((dateMs(today)-dateMs(x))/86400000)).toLocaleString('zh-CN'):'—'}const love=iso(d.love);if(love){const seconds=Math.max(0,Math.floor((Date.now()-Date.parse(love+'T00:00:00+08:00'))/1000));const n=v=>String(v).padStart(2,'0');el('live-clock').textContent='相爱 '+Math.floor(seconds/86400)+' 天 '+n(Math.floor(seconds/3600)%24)+' 小时 '+n(Math.floor(seconds/60)%60)+' 分 '+n(seconds%60)+' 秒（起始时间按当天零点）'}const md=today.slice(5);let theme='',message='';if(iso(d.birth)&&md===d.birth.slice(5)){theme='birthday';message=d.baby+'，生日快乐！'}else if(iso(d.love)&&md===d.love.slice(5)){theme='christmas';message='圣诞快乐，也是我们的爱情纪念日。'}else if(iso(d.met)&&md===d.met.slice(5)){theme='meeting';message='相识纪念日快乐，很幸运遇见你。'}document.body.dataset.theme=theme;el('anniversary').hidden=!message;el('anniversary').textContent=message}update();setInterval(update,1000)}
-const b=document.querySelector('.music-switch');let frame=null;b.addEventListener('click',()=>{if(frame){frame.remove();frame=null}else{frame=document.createElement('iframe');frame.className='music-source';frame.title='背景音乐音源';frame.setAttribute('aria-hidden','true');frame.tabIndex=-1;frame.allow='autoplay';frame.src='https://music.163.com/outchain/player?type=2&id=3438649936&auto=1&height=66';document.body.appendChild(frame)}b.setAttribute('aria-pressed',String(!!frame));b.title=frame?'关闭音乐':'开启音乐';b.setAttribute('aria-label',b.title)});
+(function(){let d=JSON.parse(document.getElementById('family-data').textContent);const el=id=>document.getElementById(id);const fmt=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'});function calendar(){const p=Object.fromEntries(fmt.formatToParts(new Date()).map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day}el('year').textContent=calendar().slice(0,4);
+let clockTimer=null;function showFamily(d){if(!d)return;clearInterval(clockTimer);el('public-content').hidden=true;el('public-nav').hidden=true;el('private-content').hidden=false;el('private-nav').hidden=false;el('hero-link').href='#story';el('hero-link').textContent='翻开我们的故事 →';el('names').hidden=false;el('names').textContent=d.names;el('baby-counter-label').textContent=d.baby+'出生以来';el('baby-event').textContent=d.baby+'来到我们的世界';el('baby-card').textContent=d.baby+'成长日记';el('pet-card').textContent=d.pet+'的小世界';
+const keys=['met','love','birth'];const iso=x=>/^\d{4}-\d{2}-\d{2}$/.test(x||'')?x:null;const dateMs=x=>Date.parse(x+'T00:00:00Z');for(const k of keys){const x=iso(d[k]);const label=x?x.replaceAll('-','.'):'待填写';el(k+'-date').textContent=label;el(k+'-event').textContent=label}function update(){const today=calendar();for(const k of keys){const x=iso(d[k]);el(k+'-days').textContent=x?Math.max(0,Math.round((dateMs(today)-dateMs(x))/86400000)).toLocaleString('zh-CN'):'—'}const love=iso(d.love);if(love){const seconds=Math.max(0,Math.floor((Date.now()-Date.parse(love+'T00:00:00+08:00'))/1000));const n=v=>String(v).padStart(2,'0');el('live-clock').textContent='相爱 '+Math.floor(seconds/86400)+' 天 '+n(Math.floor(seconds/3600)%24)+' 小时 '+n(Math.floor(seconds/60)%60)+' 分 '+n(seconds%60)+' 秒（起始时间按当天零点）'}const md=today.slice(5);let theme='',message='';if(iso(d.birth)&&md===d.birth.slice(5)){theme='birthday';message=d.baby+'，生日快乐！'}else if(iso(d.love)&&md===d.love.slice(5)){theme='christmas';message='圣诞快乐，也是我们的爱情纪念日。'}else if(iso(d.met)&&md===d.met.slice(5)){theme='meeting';message='相识纪念日快乐，很幸运遇见你。'}document.body.dataset.theme=theme;el('anniversary').hidden=!message;el('anniversary').textContent=message}update();clockTimer=setInterval(update,1000)}
+if(d)showFamily(d);
+const b=document.querySelector('.music-switch');let frame=null, musicPreference=null;
+try{musicPreference=sessionStorage.getItem('oranlyu_music')}catch(e){}
+function setMusic(on){if(on&&!frame){frame=document.createElement('iframe');frame.className='music-source';frame.title='背景音乐音源';frame.setAttribute('aria-hidden','true');frame.tabIndex=-1;frame.allow='autoplay';frame.src='https://music.163.com/outchain/player?type=2&id=3438649936&auto=1&height=66';document.body.appendChild(frame)}else if(!on&&frame){frame.remove();frame=null}b.setAttribute('aria-pressed',String(!!frame));b.title=frame?'关闭音乐':'开启音乐';b.setAttribute('aria-label',b.title)}
+function rememberMusic(on){musicPreference=on?'on':'off';try{sessionStorage.setItem('oranlyu_music',musicPreference)}catch(e){}}
+b.addEventListener('click',()=>{const on=!frame;rememberMusic(on);setMusic(on)});
+function startOnGesture(e){if(e.target.closest('.music-switch'))return;if(musicPreference!=='off'&&!frame){setMusic(true);rememberMusic(true)}}
+document.addEventListener('click',startOnGesture,{capture:true});
+const wrap=el('top'), form=document.querySelector('.login-fields'), submit=form.querySelector('button[type=submit]'), error=form.querySelector('.error'), reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,reduce.matches?0:ms));
+const nextFrame=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+let switching=false;
+form.addEventListener('submit',async e=>{
+ e.preventDefault();if(switching)return;switching=true;submit.disabled=true;submit.textContent='正在开启我们的回忆…';error.textContent='';
+ if(musicPreference!=='off'&&!frame){setMusic(true);rememberMusic(true)}
+ try{
+   const response=await fetch(form.action,{method:'POST',body:new URLSearchParams(new FormData(form)),credentials:'same-origin',cache:'no-store',redirect:'follow'});
+   if(!response.ok)throw Error('Request failed');
+   const page=new DOMParser().parseFromString(await response.text(),'text/html');
+   const payload=page.getElementById('family-data');
+   if(!payload)throw Error('Unexpected response');
+   const family=JSON.parse(payload.textContent);
+   if(!family){error.textContent=page.querySelector('.error')?.textContent.trim()||'登录未成功，请重新尝试。';return}
+   submit.textContent='欢迎回家 ♡';
+   wrap.classList.add('is-leaving');await sleep(650);
+   wrap.classList.add('is-arriving');wrap.classList.remove('is-leaving');
+   d=family;showFamily(d);form.reset();
+   document.getElementById('names').setAttribute('tabindex','-1');
+   const root=document.documentElement;const previous=root.style.scrollBehavior;root.style.scrollBehavior='auto';window.scrollTo(0,0);root.style.scrollBehavior=previous;
+   if(location.hash)history.replaceState(null,'',location.pathname+location.search);
+   await nextFrame();wrap.classList.add('is-entering');wrap.classList.remove('is-arriving');await sleep(900);wrap.classList.remove('is-entering');
+   el('names').focus({preventScroll:true});
+ }catch(e){wrap.classList.remove('is-leaving','is-arriving','is-entering');error.textContent='暂时无法登录，请检查网络后再试。'}
+ finally{switching=false;submit.disabled=false;submit.textContent='开启我们的回忆'}
+});
 })();
 </script>
 </body></html>
