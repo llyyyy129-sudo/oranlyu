@@ -33,12 +33,19 @@ def session_user(request):
         pass
     return None
 
+def family_trips():
+    try:
+        data = json.loads(os.environ.get("FAMILY_TRIPS", "[]"))
+        return data if isinstance(data, list) else []
+    except (ValueError, TypeError):
+        return []
+
 @app.get("/")
 def home(request: Request):
     user = session_user(request)
     if not user:
         return render()
-    return render({"names": os.environ.get("FAMILY_NAMES", "我们"), "baby": os.environ.get("BABY_NAME", "宝宝"), "pet": os.environ.get("PET_NAME", "我们的伙伴"), "met": os.environ.get("MET_DATE", ""), "love": os.environ.get("LOVE_DATE", ""), "birth": os.environ.get("BIRTH_DATE", ""), "user": user})
+    return render({"names": os.environ.get("FAMILY_NAMES", "我们"), "baby": os.environ.get("BABY_NAME", "宝宝"), "pet": os.environ.get("PET_NAME", "我们的伙伴"), "met": os.environ.get("MET_DATE", ""), "love": os.environ.get("LOVE_DATE", ""), "birth": os.environ.get("BIRTH_DATE", ""), "user": user, "trips": family_trips()})
 
 @app.post("/login")
 async def login(request: Request):
