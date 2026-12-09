@@ -1,8 +1,11 @@
 from pathlib import Path
-import os, json, time, hmac, hashlib, secrets
+import os, json, time, hmac, hashlib, secrets, sqlite3, re
+from contextlib import contextmanager
+from datetime import datetime, timezone
 from urllib.parse import parse_qs
 from fastapi import FastAPI, Request
-from fastapi.responses import HTMLResponse, RedirectResponse, JSONResponse
+from fastapi.responses import HTMLResponse, RedirectResponse, JSONResponse, FileResponse
+from fastapi import HTTPException
 
 app = FastAPI(title="OranLyu", docs_url=None, redoc_url=None, openapi_url=None)
 ROOT = Path(__file__).resolve().parent
@@ -74,3 +77,160 @@ def logout():
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
+# Authenticated persistent family media. Never expose the volume as static files.
+MEDIA_ROOT = Path("/data") / "memories"
+MAX_FILE = 100 * 1024 * 1024
+MAX_STORAGE = 900 * 1024 * 1024
+MIME_EXT = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp", "image/gif": ".gif", "video/mp4": ".mp4", "video/quicktime": ".mov", "video/webm": ".webm"}
+def storage():
+    # Fail closed instead of writing private files to a disposable container.
+    mount = Path("/data")
+    if not mount.is_mount():
+        try:
+            mounted = any(line.split()[4] == "/data" for line in Path("/proc/self/mountinfo").read_text().splitlines() if len(line.split()) > 4)
+        except OSError:
+            mounted = False
+        if not mounted:
+            raise HTTPException(503, "持久化存储暂未连接，请稍后重试。")
+    MEDIA_ROOT.mkdir(mode=0o700, parents=True, exist_ok=True)
+    return MEDIA_ROOT
+
+@contextmanager
+def media_db():
+    db = sqlite3.connect(storage() / "media.sqlite", timeout=15)
+    db.row_factory = sqlite3.Row
+    try:
+        db.execute("CREATE TABLE IF NOT EXISTS media (id TEXT PRIMARY KEY, album TEXT NOT NULL, filename TEXT NOT NULL, mime TEXT NOT NULL, bytes INTEGER NOT NULL, caption TEXT NOT NULL, created TEXT NOT NULL, uploader TEXT NOT NULL)")
+        db.commit()
+        yield db
+        db.commit()
+    finally:
+        db.close()
+
+def require_user(request, write=False):
+    user = session_user(request)
+    if not user:
+        raise HTTPException(401, "请先登录。")
+    if write and request.headers.get("x-oranlyu-action") != "media":
+        raise HTTPException(403, "请求无效。")
+    return user
+
+def check_album(album):
+    allowed = {"family", "baby", "pet"} | {"trip-" + str(t.get("id", "")) for t in family_trips() if isinstance(t, dict)}
+    if album not in allowed or not re.fullmatch(r"[a-z0-9-]{1,64}", album):
+        raise HTTPException(404, "相册不存在。")
+
+def identify(head):
+    if head.startswith(b"\xff\xd8\xff"):
+        return "image/jpeg"
+    if head.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "image/png"
+    if head[:4] == b"RIFF" and head[8:12] == b"WEBP":
+        return "image/webp"
+    if head[:6] in (b"GIF87a", b"GIF89a"):
+        return "image/gif"
+    if head[4:8] == b"ftyp":
+        brand = head[8:12]
+        if brand in (b"heic", b"heix", b"hevc", b"hevx", b"mif1", b"msf1", b"avif", b"avis"):
+            return None
+        if brand == b"qt  ":
+            return "video/quicktime"
+        return "video/mp4"
+    if head.startswith(b"\x1a\x45\xdf\xa3"):
+        return "video/webm"
+    return None
+
+def media_info(row):
+    data = dict(row)
+    data["url"] = "/api/media/file/" + row["id"]
+    return data
+
+@app.get("/api/media")
+def list_media(request: Request, album: str = ""):
+    require_user(request)
+    if album:
+        check_album(album)
+    with media_db() as db:
+        if album:
+            rows = db.execute("SELECT * FROM media WHERE album=? ORDER BY created DESC", (album,)).fetchall()
+        else:
+            rows = db.execute("SELECT * FROM media ORDER BY created DESC").fetchall()
+        return JSONResponse({"items": [media_info(r) for r in rows]}, headers=HEADERS)
+
+@app.post("/api/media")
+async def upload_media(request: Request, album: str, filename: str = "memory", caption: str = ""):
+    user = require_user(request, write=True)
+    check_album(album)
+    root = storage()
+    try:
+        expected = int(request.headers.get("content-length", "0"))
+    except ValueError:
+        raise HTTPException(400, "文件大小无效。")
+    if expected > MAX_FILE:
+        raise HTTPException(413, "单个文件不能超过 100 MB。")
+    file_id = secrets.token_hex(16)
+    tmp = root / (file_id + ".part")
+    final = None
+    committed = False
+    total, head = 0, bytearray()
+    try:
+        with tmp.open("xb") as f:
+            async for chunk in request.stream():
+                total += len(chunk)
+                if total > MAX_FILE:
+                    raise HTTPException(413, "单个文件不能超过 100 MB。")
+                if len(head) < 64:
+                    head.extend(chunk[:64-len(head)])
+                f.write(chunk)
+        mime = identify(bytes(head))
+        if not mime or total < 12:
+            raise HTTPException(415, "仅支持 JPG、PNG、WEBP、GIF、MP4、MOV、WEBM。HEIC 请先转换为 JPG。")
+        final = root / (file_id + MIME_EXT[mime])
+        filename = filename.replace("\\", "/").split("/")[-1][:180] or "memory"
+        caption = caption.strip()[:500]
+        created = datetime.now(timezone.utc).isoformat()
+        with media_db() as db:
+            db.execute("BEGIN IMMEDIATE")
+            used = db.execute("SELECT COALESCE(SUM(bytes), 0) FROM media").fetchone()[0]
+            if used + total > MAX_STORAGE:
+                raise HTTPException(507, "相册存储空间不足。")
+            tmp.replace(final)
+            db.execute("INSERT INTO media VALUES (?, ?, ?, ?, ?, ?, ?, ?)", (file_id, album, filename, mime, total, caption, created, user))
+            row = db.execute("SELECT * FROM media WHERE id=?", (file_id,)).fetchone()
+        committed = True
+        return JSONResponse(media_info(row), status_code=201, headers=HEADERS)
+    except OSError:
+        raise HTTPException(507, "存储写入失败，请检查剩余空间。")
+    finally:
+        tmp.unlink(missing_ok=True)
+        if final is not None and not committed:
+            final.unlink(missing_ok=True)
+
+@app.get("/api/media/file/{file_id}")
+def get_media(request: Request, file_id: str):
+    require_user(request)
+    if not re.fullmatch(r"[a-f0-9]{32}", file_id):
+        raise HTTPException(404, "文件不存在。")
+    with media_db() as db:
+        row = db.execute("SELECT * FROM media WHERE id=?", (file_id,)).fetchone()
+    if not row:
+        raise HTTPException(404, "文件不存在。")
+    path = storage() / (file_id + MIME_EXT[row["mime"]])
+    if not path.is_file():
+        raise HTTPException(404, "文件不存在。")
+    return FileResponse(path, media_type=row["mime"], headers=HEADERS)
+
+@app.delete("/api/media/{file_id}")
+def delete_media(request: Request, file_id: str):
+    require_user(request, write=True)
+    if not re.fullmatch(r"[a-f0-9]{32}", file_id):
+        raise HTTPException(404, "文件不存在。")
+    with media_db() as db:
+        db.execute("BEGIN IMMEDIATE")
+        row = db.execute("SELECT * FROM media WHERE id=?", (file_id,)).fetchone()
+        if not row:
+            raise HTTPException(404, "文件不存在。")
+        db.execute("DELETE FROM media WHERE id=?", (file_id,))
+    (storage() / (file_id + MIME_EXT[row["mime"]])).unlink(missing_ok=True)
+    return JSONResponse({"ok": True}, headers=HEADERS)
