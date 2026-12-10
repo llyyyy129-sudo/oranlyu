@@ -1,7 +1,7 @@
 from pathlib import Path
 import os, json, time, hmac, hashlib, secrets, sqlite3, re
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from urllib.parse import parse_qs
 from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, JSONResponse, FileResponse
@@ -107,6 +107,10 @@ def media_db():
         db.execute("CREATE TABLE IF NOT EXISTS love_messages (id INTEGER PRIMARY KEY AUTOINCREMENT, sender TEXT NOT NULL, recipient TEXT NOT NULL, created TEXT NOT NULL, read_at TEXT)")
         db.execute("CREATE INDEX IF NOT EXISTS love_inbox_idx ON love_messages(recipient, read_at, id)")
         db.execute("CREATE INDEX IF NOT EXISTS love_sent_idx ON love_messages(sender, id)")
+        db.execute("CREATE TABLE IF NOT EXISTS romance_items (id TEXT PRIMARY KEY, kind TEXT NOT NULL, author TEXT NOT NULL, title TEXT NOT NULL, body TEXT NOT NULL, unlock_date TEXT NOT NULL DEFAULT '', created TEXT NOT NULL, completed TEXT, extra TEXT NOT NULL DEFAULT '{}')")
+        db.execute("CREATE TABLE IF NOT EXISTS romance_files (id TEXT PRIMARY KEY, item_id TEXT NOT NULL REFERENCES romance_items(id) ON DELETE CASCADE, filename TEXT NOT NULL, mime TEXT NOT NULL, bytes INTEGER NOT NULL)")
+        db.execute("CREATE TABLE IF NOT EXISTS romance_events (id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL, actor TEXT NOT NULL, target TEXT NOT NULL, created TEXT NOT NULL)")
+        db.execute("CREATE TABLE IF NOT EXISTS romance_seen (username TEXT PRIMARY KEY, event_id INTEGER NOT NULL)")
         db.execute("PRAGMA foreign_keys = ON")
         db.commit()
         yield db
@@ -208,7 +212,7 @@ async def upload_media(request: Request, album: str, filename: str = "memory", c
         created = datetime.now(timezone.utc).isoformat()
         with media_db() as db:
             db.execute("BEGIN IMMEDIATE")
-            used = db.execute("SELECT COALESCE(SUM(bytes), 0) FROM media").fetchone()[0]
+            used = db.execute("SELECT COALESCE(SUM(bytes), 0) FROM media").fetchone()[0] + db.execute("SELECT COALESCE(SUM(bytes),0) FROM romance_files").fetchone()[0]
             if used + total > MAX_STORAGE:
                 raise HTTPException(507, "相册存储空间不足。")
             tmp.replace(final)
@@ -299,6 +303,11 @@ def send_love(request: Request, recipient: str = ""):
         db.execute("BEGIN IMMEDIATE")
         cursor = db.execute("INSERT INTO love_messages (sender, recipient, created) VALUES (?, ?, ?)", (user, partner, now.isoformat()))
         message = dict(db.execute("SELECT * FROM love_messages WHERE id=?", (cursor.lastrowid,)).fetchone())
+        cutoff = (now - timedelta(seconds=60)).isoformat()
+        opposite = db.execute("SELECT 1 FROM love_messages WHERE sender=? AND recipient=? AND created>=? LIMIT 1", (partner, user, cutoff)).fetchone()
+        recent_match = db.execute("SELECT 1 FROM romance_events WHERE kind='match' AND created>=? LIMIT 1", (cutoff,)).fetchone()
+        if opposite and not recent_match:
+            db.execute("INSERT INTO romance_events(kind,actor,target,created) VALUES ('match',?,?,?)", (user, partner, now.isoformat()))
         sent = db.execute("SELECT COUNT(*) FROM love_messages WHERE sender=? AND recipient=?", (user, partner)).fetchone()[0]
     return JSONResponse({"message": message, "sent": sent}, status_code=201, headers=HEADERS)
 
@@ -310,3 +319,180 @@ def read_love(request: Request, through: int):
     with media_db() as db:
         db.execute("UPDATE love_messages SET read_at=? WHERE recipient=? AND sender=? AND id<=? AND read_at IS NULL", (datetime.now(timezone.utc).isoformat(), user, partner, through))
     return JSONResponse({"ok": True}, headers=HEADERS)
+
+# Shared romance workspace, separate from the family photo library.
+from urllib.parse import urlsplit
+ROMANCE_KINDS = {"letter", "capsule", "gift", "wish", "travel", "song"}
+SEALED_KINDS = {"capsule", "gift"}
+CHINA_TZ = timezone(timedelta(hours=8))
+def romance_today():
+    return datetime.now(CHINA_TZ).date().isoformat()
+def romance_now():
+    return datetime.now(timezone.utc).isoformat()
+def can_open_item(row, user):
+    return row["kind"] not in SEALED_KINDS or row["author"] == user or row["unlock_date"] <= romance_today()
+def romance_item(row, db, user):
+    item = dict(row)
+    item["locked"] = not can_open_item(row, user)
+    if item["locked"]:
+        item["body"] = ""
+        item["extra"] = {}
+        item["files"] = []
+    else:
+        item["extra"] = json.loads(row["extra"])
+        item["files"] = [dict(f) | {"url": "/api/romance/file/" + f["id"]} for f in db.execute("SELECT * FROM romance_files WHERE item_id=?", (row["id"],))]
+    return item
+def romance_row(db, item_id):
+    row = db.execute("SELECT * FROM romance_items WHERE id=?", (item_id,)).fetchone()
+    if not row:
+        raise HTTPException(404, "回忆不存在。")
+    return row
+def event_add(db, kind, actor, target):
+    db.execute("INSERT INTO romance_events(kind,actor,target,created) VALUES (?,?,?,?)", (kind,actor,target,romance_now()))
+
+@app.get("/api/romance")
+def romance_state(request: Request):
+    user, partner = require_love_partner(request)
+    with media_db() as db:
+        items = [romance_item(r, db, user) for r in db.execute("SELECT * FROM romance_items ORDER BY created DESC")]
+        hearts = db.execute("SELECT COUNT(*) FROM love_messages WHERE (sender='orange' AND recipient='charon') OR (sender='charon' AND recipient='orange')").fetchone()[0]
+        likes = db.execute("SELECT COUNT(*) FROM media_likes WHERE username IN ('orange','charon')").fetchone()[0]
+        wishes = db.execute("SELECT COUNT(*) FROM romance_items WHERE kind='wish' AND completed IS NOT NULL").fetchone()[0]
+        matches = db.execute("SELECT COUNT(*) FROM romance_events WHERE kind='match'").fetchone()[0]
+        events = [dict(r) for r in db.execute("SELECT * FROM romance_events WHERE actor=? OR target=? ORDER BY id DESC LIMIT 100", (user,user))]
+        return JSONResponse({"items":items,"hearts":hearts,"likes":likes,"wishes":wishes,"matches":matches,"events":events,"today":romance_today()},headers=HEADERS)
+
+@app.get("/api/romance/pulse")
+def romance_pulse(request: Request):
+    user, partner = require_love_partner(request)
+    with media_db() as db:
+        seen = db.execute("SELECT event_id FROM romance_seen WHERE username=?", (user,)).fetchone()
+        last = seen[0] if seen else 0
+        rows = db.execute("SELECT * FROM romance_events WHERE id>? AND (target=? OR kind='match') ORDER BY id LIMIT 100", (last,user)).fetchall()
+        return JSONResponse({"events":[dict(r) for r in rows]},headers=HEADERS)
+@app.put("/api/romance/seen")
+def romance_seen(request: Request, through: int):
+    user, partner = require_love_partner(request, write=True)
+    with media_db() as db:
+        maximum = db.execute("SELECT COALESCE(MAX(id),0) FROM romance_events WHERE target=? OR kind='match'", (user,)).fetchone()[0]
+        through = max(0,min(through,maximum))
+        db.execute("INSERT INTO romance_seen(username,event_id) VALUES (?,?) ON CONFLICT(username) DO UPDATE SET event_id=MAX(event_id,excluded.event_id)", (user,through))
+    return JSONResponse({"ok":True},headers=HEADERS)
+@app.post("/api/romance/signal")
+def romance_signal(request: Request, kind: str):
+    user, partner = require_love_partner(request,write=True)
+    if kind not in ("kiss","hug"):
+        raise HTTPException(400,"未知互动。")
+    with media_db() as db:
+        event_add(db,kind,user,partner)
+    return JSONResponse({"ok":True},headers=HEADERS)
+
+@app.post("/api/romance/item")
+async def romance_create(request: Request):
+    user, partner = require_love_partner(request,write=True)
+    raw = bytearray()
+    async for chunk in request.stream():
+        raw.extend(chunk)
+        if len(raw)>32768:
+            raise HTTPException(413,"文字内容过长。")
+    try:
+        data = json.loads(raw)
+        kind = data.get("kind")
+        title = str(data.get("title","")).strip()[:160]
+        body = str(data.get("body","")).strip()[:8000]
+        unlock = str(data.get("unlock_date","")).strip()
+        extra = data.get("extra") or {}
+        if not isinstance(extra,dict) or kind not in ROMANCE_KINDS or not title:
+            raise ValueError()
+        if kind in SEALED_KINDS:
+            if datetime.strptime(unlock,"%Y-%m-%d").date().isoformat()!=unlock or unlock<=romance_today():
+                raise ValueError("请选择未来的解锁日期。")
+        else:
+            unlock=""
+        if kind=="song":
+            url = str(extra.get("url","")).strip()
+            if url and (len(url)>2048 or urlsplit(url).scheme!="https" or not urlsplit(url).hostname):
+                raise ValueError("歌曲链接必须为 HTTPS。")
+            extra={"url":url,"artist":str(extra.get("artist",""))[:160]}
+        elif kind=="travel":
+            country=str(extra.get("country","")).strip()[:100]
+            lat,lon=extra.get("lat"),extra.get("lon")
+            if lat is not None or lon is not None:
+                lat,lon=float(lat),float(lon)
+                if not (-60<=lat<=83 and -180<=lon<=180):
+                    raise ValueError("经纬度无效。")
+            extra={"country":country,"lat":lat,"lon":lon}
+        else:
+            extra={}
+    except (ValueError,TypeError,AttributeError,OverflowError) as exc:
+        raise HTTPException(400,str(exc) or "请检查填写内容。")
+    item_id=secrets.token_hex(16)
+    with media_db() as db:
+        db.execute("INSERT INTO romance_items(id,kind,author,title,body,unlock_date,created,extra) VALUES (?,?,?,?,?,?,?,?)",(item_id,kind,user,title,body,unlock,romance_now(),json.dumps(extra,ensure_ascii=False)))
+        if kind in ("letter","capsule","gift"):
+            event_add(db,kind,user,partner)
+        item=romance_item(romance_row(db,item_id),db,user)
+    return JSONResponse(item,status_code=201,headers=HEADERS)
+
+@app.put("/api/romance/item/{item_id}/complete")
+def romance_complete(request: Request, item_id: str, done: bool):
+    user,partner=require_love_partner(request,write=True)
+    with media_db() as db:
+        row=romance_row(db,item_id)
+        if row["kind"] not in ("wish","travel"):
+            raise HTTPException(400,"此回忆不能标记完成。")
+        db.execute("UPDATE romance_items SET completed=? WHERE id=?",(romance_now() if done else None,item_id))
+        return JSONResponse(romance_item(romance_row(db,item_id),db,user),headers=HEADERS)
+
+@app.post("/api/romance/item/{item_id}/file")
+async def romance_upload(request: Request,item_id: str,filename: str="memory"):
+    user,partner=require_love_partner(request,write=True)
+    with media_db() as db:
+        row=romance_row(db,item_id)
+        if row["kind"] in ("song","travel") or (row["kind"]!="wish" and row["author"]!=user):
+            raise HTTPException(403,"不能向此回忆添加附件。")
+    root=storage(); fid=secrets.token_hex(16); tmp=root/(fid+".part"); final=None; committed=False; size=0; head=bytearray()
+    try:
+        with tmp.open("xb") as f:
+            async for chunk in request.stream():
+                size+=len(chunk)
+                if size>MAX_FILE:
+                    raise HTTPException(413,"单个附件不能超过100 MB。")
+                if len(head)<64:
+                    head.extend(chunk[:64-len(head)])
+                f.write(chunk)
+        mime=identify(bytes(head))
+        if not mime or size<12:
+            raise HTTPException(415,"请选择支持的图片或视频。")
+        final=root/(fid+MIME_EXT[mime])
+        filename=filename.replace("\\","/").split("/")[-1][:180] or "memory"
+        with media_db() as db:
+            db.execute("BEGIN IMMEDIATE")
+            row=romance_row(db,item_id)
+            if row["kind"] in ("song","travel") or (row["kind"]!="wish" and row["author"]!=user):
+                raise HTTPException(403,"无权添加附件。")
+            used=db.execute("SELECT COALESCE(SUM(bytes),0) FROM media").fetchone()[0]+db.execute("SELECT COALESCE(SUM(bytes),0) FROM romance_files").fetchone()[0]
+            if used+size>MAX_STORAGE:
+                raise HTTPException(507,"存储空间不足。")
+            tmp.replace(final)
+            db.execute("INSERT INTO romance_files VALUES (?,?,?,?,?)",(fid,item_id,filename,mime,size))
+        committed=True
+        return JSONResponse({"ok":True},status_code=201,headers=HEADERS)
+    except OSError:
+        raise HTTPException(507,"附件写入失败。")
+    finally:
+        tmp.unlink(missing_ok=True)
+        if final and not committed:
+            final.unlink(missing_ok=True)
+
+@app.get("/api/romance/file/{file_id}")
+def romance_file(request: Request,file_id: str):
+    user,partner=require_love_partner(request)
+    with media_db() as db:
+        f=db.execute("SELECT * FROM romance_files WHERE id=?",(file_id,)).fetchone()
+        if not f or not can_open_item(romance_row(db,f["item_id"]),user):
+            raise HTTPException(404,"附件尚不可查看。")
+        path=storage()/(f["id"]+MIME_EXT[f["mime"]])
+    if not path.is_file():
+        raise HTTPException(404,"附件不存在。")
+    return FileResponse(path,media_type=f["mime"],headers=HEADERS)
