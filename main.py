@@ -103,6 +103,8 @@ def media_db():
     db.row_factory = sqlite3.Row
     try:
         db.execute("CREATE TABLE IF NOT EXISTS media (id TEXT PRIMARY KEY, album TEXT NOT NULL, filename TEXT NOT NULL, mime TEXT NOT NULL, bytes INTEGER NOT NULL, caption TEXT NOT NULL, created TEXT NOT NULL, uploader TEXT NOT NULL)")
+        db.execute("CREATE TABLE IF NOT EXISTS media_likes (media_id TEXT NOT NULL REFERENCES media(id) ON DELETE CASCADE, username TEXT NOT NULL, created TEXT NOT NULL, PRIMARY KEY(media_id, username))")
+        db.execute("PRAGMA foreign_keys = ON")
         db.commit()
         yield db
         db.commit()
@@ -149,7 +151,7 @@ def media_info(row):
 
 @app.get("/api/media")
 def list_media(request: Request, album: str = ""):
-    require_user(request)
+    user = require_user(request)
     if album:
         check_album(album)
     with media_db() as db:
@@ -157,7 +159,17 @@ def list_media(request: Request, album: str = ""):
             rows = db.execute("SELECT * FROM media WHERE album=? ORDER BY created DESC", (album,)).fetchall()
         else:
             rows = db.execute("SELECT * FROM media ORDER BY created DESC").fetchall()
-        return JSONResponse({"items": [media_info(r) for r in rows]}, headers=HEADERS)
+        likes = {}
+        query = "SELECT l.media_id, l.username FROM media_likes l JOIN media m ON m.id=l.media_id"
+        for like in db.execute(query + (" WHERE m.album=?" if album else "") + " ORDER BY l.username", (album,) if album else ()):
+            likes.setdefault(like["media_id"], []).append(like["username"])
+        items = []
+        for row in rows:
+            names = likes.get(row["id"], [])
+            item = media_info(row)
+            item.update({"like_count": len(names), "liked": user in names, "liked_by": names})
+            items.append(item)
+        return JSONResponse({"items": items}, headers=HEADERS)
 
 @app.post("/api/media")
 async def upload_media(request: Request, album: str, filename: str = "memory", caption: str = ""):
@@ -232,6 +244,23 @@ def delete_media(request: Request, file_id: str):
         row = db.execute("SELECT * FROM media WHERE id=?", (file_id,)).fetchone()
         if not row:
             raise HTTPException(404, "文件不存在。")
+        db.execute("DELETE FROM media_likes WHERE media_id=?", (file_id,))
         db.execute("DELETE FROM media WHERE id=?", (file_id,))
     (storage() / (file_id + MIME_EXT[row["mime"]])).unlink(missing_ok=True)
     return JSONResponse({"ok": True}, headers=HEADERS)
+
+@app.put("/api/media/{file_id}/like")
+def set_media_like(request: Request, file_id: str, liked: bool):
+    user = require_user(request, write=True)
+    if not re.fullmatch(r"[a-f0-9]{32}", file_id):
+        raise HTTPException(404, "文件不存在。")
+    with media_db() as db:
+        db.execute("BEGIN IMMEDIATE")
+        if not db.execute("SELECT 1 FROM media WHERE id=?", (file_id,)).fetchone():
+            raise HTTPException(404, "文件不存在。")
+        if liked:
+            db.execute("INSERT OR IGNORE INTO media_likes (media_id, username, created) VALUES (?, ?, ?)", (file_id, user, datetime.now(timezone.utc).isoformat()))
+        else:
+            db.execute("DELETE FROM media_likes WHERE media_id=? AND username=?", (file_id, user))
+        names = [r["username"] for r in db.execute("SELECT username FROM media_likes WHERE media_id=? ORDER BY username", (file_id,))]
+    return JSONResponse({"liked": user in names, "like_count": len(names), "liked_by": names}, headers=HEADERS)
