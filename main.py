@@ -268,37 +268,45 @@ def set_media_like(request: Request, file_id: str, liked: bool):
         names = [r["username"] for r in db.execute("SELECT username FROM media_likes WHERE media_id=? ORDER BY username", (file_id,))]
     return JSONResponse({"liked": user in names, "like_count": len(names), "liked_by": names}, headers=HEADERS)
 
-# Private, account-to-account "I miss you" messages.
+# Private, one-click messages exclusively between Orange and Charon.
+LOVE_PARTNER = {"orange": "charon", "charon": "orange"}
+
+def require_love_partner(request, write=False):
+    user = require_user(request, write=write)
+    partner = LOVE_PARTNER.get(user)
+    if not partner or not password(partner):
+        raise HTTPException(403, "想念功能仅限 Orange 和 Charon。")
+    return user, partner
+
 @app.get("/api/love")
 def love_inbox(request: Request):
-    user = require_user(request)
-    recipients = [name for name in ("orange", "charon", "family") if name != user and password(name)]
+    user, partner = require_love_partner(request)
     with media_db() as db:
-        rows = db.execute("SELECT id, sender, recipient, created, read_at FROM love_messages WHERE sender=? OR recipient=? ORDER BY id DESC LIMIT 100", (user, user)).fetchall()
-        unread = db.execute("SELECT COUNT(*) FROM love_messages WHERE recipient=? AND read_at IS NULL", (user,)).fetchone()[0]
-        newest = db.execute("SELECT id, sender FROM love_messages WHERE recipient=? AND read_at IS NULL ORDER BY id DESC LIMIT 1", (user,)).fetchone()
-    return JSONResponse({"recipients": recipients, "messages": [dict(r) for r in rows], "unread": unread, "latest_unread": dict(newest) if newest else None}, headers=HEADERS)
+        rows = db.execute("SELECT id, sender, recipient, created, read_at FROM love_messages WHERE (sender=? AND recipient=?) OR (sender=? AND recipient=?) ORDER BY id DESC LIMIT 100", (user, partner, partner, user)).fetchall()
+        unread = db.execute("SELECT COUNT(*) FROM love_messages WHERE recipient=? AND sender=? AND read_at IS NULL", (user, partner)).fetchone()[0]
+        newest = db.execute("SELECT id, sender FROM love_messages WHERE recipient=? AND sender=? AND read_at IS NULL ORDER BY id DESC LIMIT 1", (user, partner)).fetchone()
+        sent = db.execute("SELECT COUNT(*) FROM love_messages WHERE sender=? AND recipient=?", (user, partner)).fetchone()[0]
+        received = db.execute("SELECT COUNT(*) FROM love_messages WHERE sender=? AND recipient=?", (partner, user)).fetchone()[0]
+    return JSONResponse({"partner": partner, "messages": [dict(r) for r in rows], "unread": unread, "latest_unread": dict(newest) if newest else None, "sent": sent, "received": received}, headers=HEADERS)
 
 @app.post("/api/love")
-def send_love(request: Request, recipient: str):
-    user = require_user(request, write=True)
-    if recipient == user or recipient not in ("orange", "charon", "family") or not password(recipient):
-        raise HTTPException(400, "请选择另一个有效账号。")
+def send_love(request: Request, recipient: str = ""):
+    user, partner = require_love_partner(request, write=True)
+    if recipient and recipient != partner:
+        raise HTTPException(400, "只能发送给你的专属伴侣。")
     now = datetime.now(timezone.utc)
     with media_db() as db:
         db.execute("BEGIN IMMEDIATE")
-        last = db.execute("SELECT created FROM love_messages WHERE sender=? AND recipient=? ORDER BY id DESC LIMIT 1", (user, recipient)).fetchone()
-        if last and (now - datetime.fromisoformat(last["created"])).total_seconds() < 10:
-            raise HTTPException(429, "爱心已送达，请过10秒再发送。")
-        cursor = db.execute("INSERT INTO love_messages (sender, recipient, created) VALUES (?, ?, ?)", (user, recipient, now.isoformat()))
+        cursor = db.execute("INSERT INTO love_messages (sender, recipient, created) VALUES (?, ?, ?)", (user, partner, now.isoformat()))
         message = dict(db.execute("SELECT * FROM love_messages WHERE id=?", (cursor.lastrowid,)).fetchone())
-    return JSONResponse({"message": message}, status_code=201, headers=HEADERS)
+        sent = db.execute("SELECT COUNT(*) FROM love_messages WHERE sender=? AND recipient=?", (user, partner)).fetchone()[0]
+    return JSONResponse({"message": message, "sent": sent}, status_code=201, headers=HEADERS)
 
 @app.put("/api/love/read")
 def read_love(request: Request, through: int):
-    user = require_user(request, write=True)
+    user, partner = require_love_partner(request, write=True)
     if through < 1:
         raise HTTPException(400, "消息编号无效。")
     with media_db() as db:
-        db.execute("UPDATE love_messages SET read_at=? WHERE recipient=? AND id<=? AND read_at IS NULL", (datetime.now(timezone.utc).isoformat(), user, through))
+        db.execute("UPDATE love_messages SET read_at=? WHERE recipient=? AND sender=? AND id<=? AND read_at IS NULL", (datetime.now(timezone.utc).isoformat(), user, partner, through))
     return JSONResponse({"ok": True}, headers=HEADERS)
