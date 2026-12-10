@@ -18,7 +18,8 @@ def render(data=None, error=""):
     return HTMLResponse(page, headers=HEADERS)
 
 def password(user):
-    return os.environ.get({"orange": "ORANGE_PASSWORD", "family": "PARTNER_PASSWORD"}.get(user, "_UNUSED"), "")
+    key = {"orange": "ORANGE_PASSWORD", "family": "PARTNER_PASSWORD", "charon": "CHARON_PASSWORD"}.get(user)
+    return os.environ.get(key, "") if key else ""
 
 def signature(payload):
     secret = os.environ.get("FAMILY_SESSION_SECRET", "")
