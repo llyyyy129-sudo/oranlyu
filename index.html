@@ -68,11 +68,16 @@ body[data-sky=night] .arch{background:linear-gradient(145deg,#292b45,#1b2237);bo
 body[data-sky=night] .media-actions .media-like[aria-pressed=true]{background:#4d2c40;border-color:#7c455e;color:#ffc3d1}
 @media(max-width:720px){.sky-control{right:67px;bottom:14px;height:46px;padding:0 8px}.sky-control select{font-size:11px}.media-actions{gap:7px}.media-actions .media-like{padding:4px 7px}.media-likers{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.starfield i,.media-like.pop svg{animation:none}.starfield,body,.media-like{transition:none}}
+
+.daily-love{display:grid;grid-template-columns:1.35fr .65fr;gap:14px;margin:0 0 35px}.daily-words,.miss-panel{border:1px solid var(--line);border-radius:18px;padding:25px 27px}.daily-words{background:var(--paper);display:flex;flex-direction:column;gap:8px}.daily-kicker{display:flex;align-items:center;justify-content:space-between;gap:8px}.daily-kicker time{font:12px Georgia,serif;color:var(--sub)}.daily-words h2{font-size:25px;color:var(--sub)}.daily-quote{font-family:"Songti SC","Noto Serif CJK SC",Georgia,serif;font-size:clamp(19px,3vw,29px);line-height:1.65;color:var(--ink);margin:7px 0 10px;text-wrap:pretty}.daily-foot{font-size:11px;color:var(--sub);margin-top:auto}.miss-panel{background:var(--wash);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:9px}.miss-heart{font:42px/1 Georgia,serif;color:var(--accent)}.miss-panel h3{font-size:18px}.miss-panel p{font-size:12px;color:var(--sub)}.miss-send{padding:9px 25px;margin-top:4px}.miss-history{font-size:11px}.love-nav{display:inline-flex;align-items:center;gap:4px;border:0;background:none;color:var(--sub);padding:0;font-size:inherit;white-space:nowrap}.love-nav svg{width:17px;height:17px;fill:none;stroke:var(--accent);stroke-width:1.6;stroke-linejoin:round}.love-badge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 4px;border-radius:100px;background:#b75369;color:white;font-size:10px;line-height:1}
+.love-tabs{display:flex;gap:6px;padding:4px;border:1px solid var(--line);background:var(--bg);border-radius:12px;margin-bottom:17px}.love-tabs button{flex:1;border:0;background:transparent;color:var(--sub);padding:7px;border-radius:8px;font-size:13px}.love-tabs button[aria-pressed=true]{background:var(--paper);color:var(--accent);box-shadow:0 2px 6px #00000009}.love-dialog-art{text-align:center;font:64px/1 Georgia,serif;color:var(--accent);margin:10px 0}.love-dialog-caption{text-align:center;color:var(--ink);font-size:14px}.love-recipient{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px}.love-dialog-note{font-size:11px;color:var(--sub);margin:9px 0 14px}.love-confirm{width:100%}.love-confirm:disabled{opacity:.55;cursor:wait}.love-history-list{max-height:52vh;overflow:auto;display:grid;gap:8px}.love-history-item{display:grid;grid-template-columns:35px 1fr;gap:10px;padding:12px;background:var(--bg);border:1px solid var(--line);border-radius:12px}.love-history-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--wash);font-size:22px;color:var(--accent)}.love-history-item strong{font-size:13px}.love-history-item p{font-size:13px}.love-history-item small{display:block;font-size:11px;color:var(--sub);margin-top:4px}.love-history-item.unread{border-color:var(--accent)}.love-toast{position:fixed;right:22px;top:22px;z-index:90;border:1px solid var(--line);border-radius:15px;box-shadow:0 10px 40px #0002;background:var(--paper);color:var(--ink);display:flex;align-items:center;gap:12px;padding:13px 18px;text-align:left;max-width:calc(100% - 32px);animation:album-dialog-in .5s ease}.love-toast strong{display:block;font-size:14px}.love-toast small{display:block;color:var(--sub);font-size:11px}.love-toast-icon{font:30px Georgia,serif;color:var(--accent)}
+@media(max-width:720px){.daily-love{grid-template-columns:1fr;gap:9px;margin-bottom:25px}.daily-words,.miss-panel{padding:18px}.miss-panel{display:grid;grid-template-columns:auto 1fr auto;text-align:left;gap:8px;align-items:center}.miss-heart{font-size:31px}.miss-panel h3{font-size:15px}.miss-send{padding:7px 12px;font-size:12px;margin:0}.miss-history{grid-column:2/-1;text-align:left}.daily-words h2{font-size:22px}.daily-kicker .eyebrow{font-size:9px}header{flex-wrap:wrap;gap:8px}header nav{flex-wrap:wrap;gap:9px}.love-toast{top:12px;right:12px}}
+@media(prefers-reduced-motion:reduce){.love-toast{animation:none}}
 </style>
 </head>
 <body>
 <div class="wrap" id="top">
-<header><a class="brand" href="#top" aria-label="返回顶部">Oran<span>Lyu.</span></a><nav id="private-nav" hidden><a href="#story">我们的故事</a><a href="#memories">回忆</a><a href="#journey">旅行足迹</a><form action="/logout" method="post"><button type="submit" class="text-button">退出</button></form></nav><nav id="public-nav"><span class="entry-nav-note">◇　PRIVATE FAMILY SPACE</span></nav></header>
+<header><a class="brand" href="#top" aria-label="返回顶部">Oran<span>Lyu.</span></a><nav id="private-nav" hidden><a href="#story">我们的故事</a><a href="#memories">回忆</a><a href="#journey">旅行足迹</a><button id="love-inbox" class="love-nav" type="button" aria-label="想念收件箱"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/></svg><span>想念</span><span class="love-badge" id="love-unread" hidden>0</span></button><form action="/logout" method="post"><button type="submit" class="text-button">退出</button></form></nav><nav id="public-nav"><span class="entry-nav-note">◇　PRIVATE FAMILY SPACE</span></nav></header>
 <main>
 <section class="hero" hidden><div class="hero-copy"><span class="eyebrow">A little corner of the world, just for us</span><h1 class="serif">Our little<br><em>world.</em></h1><p>记录我们的故事，收藏我们的幸福。<br>在平凡的日子里，把每一个值得记住的瞬间留给未来的我们。</p><p id="names" hidden></p><a class="button" id="hero-link" href="#login">进入我们的小世界　→</a></div><div class="hero-art"><div class="arch"><div class="art-center"><button type="button" class="heart heart-surprise" aria-label="送出一束爱心" title="点一下，送你一束爱心">♡</button><strong>You, me &amp; forever.</strong><small>OUR STORY / OUR FAMILY</small></div></div><span class="tag">Made with love.</span></div></section>
 <div id="public-content"><section id="login" class="entry-screen" aria-labelledby="entry-title">
@@ -80,6 +85,7 @@ body[data-sky=night] .media-actions .media-like[aria-pressed=true]{background:#4
 <div class="entry-form-side"><div class="login entry-form"><span class="eyebrow">WELCOME HOME</span><h2 class="serif">欢迎回家。</h2><p class="muted">用你的专属账号，打开我们的小世界。</p><form method="post" action="/login" class="login-fields"><label>账号<input name="username" placeholder="你的账号" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="80"></label><label>密码<input name="password" type="password" placeholder="你的密码" autocomplete="current-password" required maxlength="256"></label><p class="error" role="alert">__LOGIN_ERROR__</p><button class="button" type="submit">开启我们的回忆　→</button></form><div class="entry-private"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg> 仅限家庭成员访问</div></div></div>
 </section></div>
 <div id="private-content" hidden>
+<section class="daily-love" aria-label="每日情话与想念"><div class="daily-words"><div class="daily-kicker"><span class="eyebrow">A LITTLE LOVE, EVERY DAY</span><time id="daily-love-date"></time></div><h2 class="serif">今日情话</h2><p id="daily-love-quote" class="daily-quote"></p><span class="daily-foot">把温柔留给每一个平凡的日子。</span></div><div class="miss-panel"><span class="miss-heart" aria-hidden="true">♡</span><div><h3>此刻，想你了。</h3><p>不需要理由，只想让你知道。</p></div><button class="button miss-send" id="miss-open" type="button">♡　想你了</button><button class="text-button miss-history" id="miss-history" type="button">查看我们的想念记录 →</button></div></section>
 <section class="block" id="story"><div id="anniversary" class="notice" hidden></div><div class="section-top"><div><div class="eyebrow">Every day counts</div><h2 class="serif">在一起的每一天</h2></div><span class="muted">以北京时间的日历日期计算</span></div><div class="counter-grid"><article class="counter"><small>相识以来</small><span class="number" id="met-days">—</span><small id="met-date"></small></article><article class="counter"><small>相爱以来</small><span class="number" id="love-days">—</span><small id="love-date"></small></article><article class="counter"><small id="baby-counter-label">宝宝来到世界</small><span class="number" id="birth-days">—</span><small id="birth-date"></small></article></div><p class="live-clock" id="live-clock"></p></section>
 <section class="block"><div class="section-top"><div><div class="eyebrow">Chapter by chapter</div><h2 class="serif">我们的时间轴</h2></div><span class="muted">故事仍在继续。</span></div><div class="timeline"><article class="event"><time id="met-event"></time><div class="event-body"><h3>初次相遇</h3><p>茫茫人海中，我们遇见了彼此。</p></div></article><article class="event"><time id="love-event"></time><div class="event-body"><h3>正式在一起</h3><p>那一年的圣诞节，成为了我们爱情的开始。</p></div></article><article class="event"><time id="birth-event"></time><div class="event-body"><h3 id="baby-event">宝宝来到我们的世界</h3><p>从两个人的爱情，变成一家人的幸福。</p></div></article><article class="event"><time>Forever</time><div class="event-body"><h3>未完待续</h3><p>还有很多很多年，等我们一起写下去。</p></div></article></div></section>
 <section class="block" id="memories"><div class="section-top"><div><div class="eyebrow">Little things, big memories</div><h2 class="serif">收藏我们的日常</h2></div><span class="muted">回忆空间 · 照片与视频</span></div><div class="memory-grid"><a class="memory memory-link" href="#album/family"><span class="symbol">▧</span><h3>家庭相册</h3><p>把那些舍不得忘记的照片与视频放在这里。</p><small>上传照片和视频 <span>打开 ↗</span></small></a><a class="memory memory-link" href="#album/baby"><span class="symbol">✳</span><h3 id="baby-card">宝宝成长日记</h3><p>每一次微笑，每一个第一次。</p><small>上传照片和视频 <span>打开 ↗</span></small></a><a class="memory memory-link" href="#album/pet"><span class="symbol">♧</span><h3 id="pet-card">宠物的小世界</h3><p>我们家毛茸茸的快乐源泉。</p><small>上传照片和视频 <span>打开 ↗</span></small></a><a class="memory memory-link" href="#journey"><span class="symbol"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12"/><path d="M4 16h24M16 4c-7 8-7 16 0 24M16 4c7 8 7 16 0 24"/></svg></span><h3>一起去过的地方</h3><p>把每一段旅程变成地图上的小小印记。</p><small><span id="journey-card-count">打开旅行足迹</span><span>探索地图 ↗</span></small></a><article class="memory"><span class="symbol">✉</span><h3>写给彼此的信</h3><p>那些想说、还没说出口的话。</p><small>待添加内容</small></article><article class="memory"><span class="symbol">☷</span><h3>我们的心愿清单</h3><p>未来还有很多件想一起做的事。</p><small>待添加内容</small></article></div></section>
@@ -99,10 +105,12 @@ body[data-sky=night] .media-actions .media-like[aria-pressed=true]{background:#4
 <div id="journey-detail" hidden><a href="#journey" class="journey-back">← 返回旅行地图</a><div id="destination-content"></div></div></section>
 <section class="album-page" id="album-view" hidden><a href="#memories" class="journey-back">← 返回我们的回忆</a><div class="album-header"><div class="album-header-copy"><span class="eyebrow">OUR LITTLE MOMENTS</span><h1 class="serif" id="album-heading" tabindex="-1"></h1><p class="muted">把每一个值得记住的瞬间收藏起来。</p></div><div id="album-header-actions" class="album-header-actions"></div></div><div id="album-content"></div></section>
 </main>
+<dialog id="love-dialog" class="upload-dialog love-dialog" aria-labelledby="love-dialog-title"><div class="upload-dialog-head"><div><div class="eyebrow">A LITTLE HEART FROM ME</div><h2 class="serif" id="love-dialog-title">把想念送给你</h2></div><button class="upload-close" type="button" id="love-close" aria-label="关闭">×</button></div><div class="love-tabs"><button type="button" id="love-tab-send" aria-pressed="true">送出想念</button><button type="button" id="love-tab-history" aria-pressed="false">想念记录</button></div><div id="love-send-panel"><div class="love-dialog-art" aria-hidden="true">♡</div><p class="love-dialog-caption">我想你了，想把这一刻也分享给你。</p><label class="upload-label" for="love-recipient">送给谁</label><select class="love-recipient" id="love-recipient"></select><p class="love-dialog-note">对方打开网站即可收到这份想念。</p><button class="button love-confirm" id="love-send" type="button" disabled>送出爱心</button></div><div id="love-history-panel" hidden><div id="love-history-list" class="love-history-list"></div></div><p class="media-status" id="love-status" role="status"></p></dialog>
 <footer><span>© <span id="year">2026</span> OranLyu · Made with love</span><span>Our story. Our family. Our forever.</span></footer>
 </div>
 <div class="sky-control"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15a8.5 8.5 0 0 1-11-11A8.5 8.5 0 1 0 20 15Z"/><path d="M17 3v6m-3-3h6"/></svg><select id="sky-mode" aria-label="网站主题"><option value="auto">自动</option><option value="day">日间</option><option value="night">星空</option></select></div>
 <button class="music-switch" type="button" aria-label="开启背景音乐" aria-pressed="false" title="开启音乐"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="18" cy="16" rx="3" ry="2"/><path class="slash" d="M3 3l18 18"/></svg></button>
+<button type="button" id="love-toast" class="love-toast" hidden><span class="love-toast-icon">♡</span><span><strong id="love-toast-title"></strong><small>点击查看这份想念</small></span><span aria-hidden="true">→</span></button>
 <script id="family-data" type="application/json">__FAMILY_DATA__</script>
 <script>
 (function(){let d=JSON.parse(document.getElementById('family-data').textContent);const el=id=>document.getElementById(id);const fmt=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'});function calendar(){const p=Object.fromEntries(fmt.formatToParts(new Date()).map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day}el('year').textContent=calendar().slice(0,4);
@@ -134,7 +142,7 @@ form.addEventListener('submit',async e=>{
    submit.textContent='欢迎回家 ♡';
    wrap.classList.add('is-leaving');await sleep(650);
    wrap.classList.add('is-arriving');wrap.classList.remove('is-leaving');
-   d=family;showFamily(d);syncJourneyCount();form.reset();
+   d=family;showFamily(d);syncJourneyCount();startLove();form.reset();
    document.getElementById('names').setAttribute('tabindex','-1');
    const root=document.documentElement;const previous=root.style.scrollBehavior;root.style.scrollBehavior='auto';window.scrollTo(0,0);root.style.scrollBehavior=previous;
    if(location.hash)history.replaceState(null,'',location.pathname+location.search);
@@ -210,6 +218,68 @@ pick.addEventListener('click',()=>file.click());file.addEventListener('change',(
 upload.addEventListener('click',async()=>{const selected=Array.from(file.files||[]);if(!selected.length||busy)return;busy=true;for(const control of [close,cancel,pick,caption,file,upload])control.disabled=true;progress.hidden=false;progress.value=0;let succeeded=0,done=0;const failures=[];for(const f of selected){modalMsg('正在保存 '+(done+1)+' / '+selected.length+'：'+f.name);try{if(f.size>100*1024*1024)throw Error('超过 100 MB');const q=new URLSearchParams({album,filename:f.name,caption:caption.value});await mediaRequest('/api/media?'+q,{method:'POST',headers:{'X-Oranlyu-Action':'media','Content-Type':'application/octet-stream'},body:f});succeeded++}catch(e){failures.push(f.name+'：'+e.message)}done++;progress.value=done/selected.length*100}let refreshError='';try{await refresh()}catch(e){refreshError=e.message}busy=false;for(const control of [close,cancel,pick,caption,file])control.disabled=false;file.value='';filesLabel.replaceChildren();upload.disabled=true;progress.hidden=true;const summary='已保存 '+succeeded+' / '+selected.length+' 个文件。';msg(summary+(refreshError?' '+refreshError:''),!!refreshError);if(failures.length){modalMsg(summary+' '+failures.join('；')+'。如需重试，请重新选择未成功的文件。',true)}else{dialog.close();resetDialog()}});
 }
 async function loadTravelCovers(target){try{const r=await mediaRequest('/api/media');if(!target.isConnected)return;for(const card of target.querySelectorAll('.postcard')){const id=card.getAttribute('href').split('/').pop(),m=r.items.find(m=>m.album==='trip-'+id&&m.mime.startsWith('image/'));if(!m)continue;const art=card.querySelector('.postcard-art');const img=node('img','travel-cover');img.src=m.url;img.alt='旅行合照';img.loading='lazy';art.prepend(img);art.classList.add('has-photo')}}catch(e){}}
+
+
+const dailyQuotes=[
+'世界很大，但有你的地方，就是我想回去的地方。',
+'我喜欢的不是某一个季节，而是每一个有你的季节。',
+'最好的日子不必特别，只要醒来能看见你。',
+'想把今天的晚霞、明天的清晨，都留给你。',
+'和你一起，连等待红灯的时间都变得可爱。',
+'我想要的未来，不过是三餐四季，身边一直有你。',
+'你是我走过很多地方之后，仍然最想回到的家。',
+'爱是把平凡的每一天，都认真地过成我们的故事。',
+'有些话说过很多遍，今天还是想再说一次：我爱你。',
+'愿我们永远保留，第一次牵手时的那一点心动。',
+'生活偶尔很忙，但我想你的时间从不需要预约。',
+'每一张合照，都藏着一个我舍不得忘记的瞬间。',
+'我想陪你看遍世界，也想陪你在家里发呆。',
+'有你分享的小事，是我一天里最期待的部分。',
+'如果日子是一封信，我愿每一页都写着你的名字。',
+'喜欢你这件事，从来不需要一个特别的日子。',
+'我希望以后的每一次回头，都还能看见你的笑。',
+'我们慢慢走，把每一段路都走成值得珍藏的回忆。',
+'你的笑声，是我最喜欢的生活背景音。',
+'今天也想把拥抱留给你，把烦恼留在门外。',
+'我们不必拥有完美的一天，只要拥有彼此。',
+'遇见你以后，未来不再只是一个模糊的词。',
+'有你在，普通的一顿饭也值得记住。',
+'想和你一起把日历翻过一年又一年。',
+'我愿意听你讲同一个故事很多遍，因为讲故事的人是你。',
+'爱不是把日子变成童话，而是一起把日子过好。',
+'今天的我，比昨天又多了一点想念你。',
+'愿我们的家，总有灯光、笑声，还有等候彼此的人。',
+'我喜欢我们的现在，也期待我们还没写下的未来。',
+'和你在一起，最短的路也能留下最长的回忆。',
+'愿你每次打开这个小世界，都记得有人惦记你。',
+'所有平凡时刻里，我最珍惜与你并肩的那一刻。',
+'无论今天发生什么，我都想听你慢慢说。',
+'日子会有风有雨，我们就一起撑一把伞。',
+'我想和你收藏很多回忆，也留很多空白给未来。',
+'每一次说晚安，都在期待下一次见面。',
+'最好的风景不是远方，而是你就在我身边。',
+'我们的小世界不大，却装得下好多好多喜欢。',
+'今天也要好好吃饭、好好休息，因为你对我很重要。',
+'我想把所有温柔的日子，和你一起过完。'];
+let loveTimer=null,loveBusy=false,loveState=null,lastToastId=0,loveTab='send',toastTimer=null,loadingLove=false,readBusy=false;
+const loveDialog=el('love-dialog'),loveStatus=el('love-status'),loveRecipient=el('love-recipient'),loveSend=el('love-send'),loveToast=el('love-toast'),loveBadge=el('love-unread');
+function accountName(n){return ({orange:'Orange',charon:'Charon',family:'Family'})[n]||n}
+function dailyLove(){const today=calendar();const index=((Math.floor(Date.parse(today+'T00:00:00Z')/86400000)%dailyQuotes.length)+dailyQuotes.length)%dailyQuotes.length;el('daily-love-date').textContent=today.replaceAll('-','.');el('daily-love-date').dateTime=today;el('daily-love-quote').textContent=dailyQuotes[index]}
+function loveMsg(text,error=false){loveStatus.textContent=text;loveStatus.classList.toggle('error',error)}
+function setLoveTab(tab){loveTab=tab;el('love-tab-send').setAttribute('aria-pressed',String(tab==='send'));el('love-tab-history').setAttribute('aria-pressed',String(tab==='history'));el('love-send-panel').hidden=tab!=='send';el('love-history-panel').hidden=tab!=='history';if(tab==='history'&&loveState){renderLoveHistory();markLoveRead()}}
+function renderLoveHistory(){const list=el('love-history-list');list.replaceChildren();const messages=loveState?.messages||[];if(!messages.length){list.append(node('p','detail-empty','还没有想念记录，送出第一颗爱心吧。'));return}for(const m of messages){const incoming=m.recipient===d.user,unread=incoming&&!m.read_at;const item=node('article','love-history-item'+(unread?' unread':'')),icon=node('div','love-history-icon','♡'),copy=node('div');const name=accountName(incoming?m.sender:m.recipient);copy.append(node('strong','',incoming?name+' 想你了': '你想 '+name+' 了'),node('p','','我想你了 ♡'));const timestamp=new Date(m.created).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false});copy.append(node('small','',timestamp+(incoming?(unread?' · 新消息':' · 已收到'):(m.read_at?' · 对方已读':' · 已送出'))));item.append(icon,copy);list.append(item)}}
+function showLoveToast(message){if(!message)return;el('love-toast-title').textContent=accountName(message.sender)+' 想你了 ♡';loveToast.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{loveToast.hidden=true},8500)}
+async function markLoveRead(){if(readBusy||!loveState?.unread||!loveDialog.open||loveTab!=='history')return;const through=Math.max(0,...loveState.messages.map(m=>m.id),loveState.latest_unread?.id||0);if(!through)return;readBusy=true;try{await mediaRequest('/api/love/read?through='+through,{method:'PUT',headers:{'X-Oranlyu-Action':'media'}});loveToast.hidden=true;await refreshLove(false)}catch(e){loveMsg(e.message,true)}finally{readBusy=false}}
+async function refreshLove(notify=true){if(!d||loadingLove)return;loadingLove=true;try{const data=await mediaRequest('/api/love');loveState=data;loveBadge.textContent=data.unread>99?'99+':String(data.unread);loveBadge.hidden=!data.unread;const before=loveRecipient.value;loveRecipient.replaceChildren();const preferred=d.user==='orange'?'charon':d.user==='charon'?'orange':'';for(const n of data.recipients){const op=node('option','',accountName(n));op.value=n;loveRecipient.append(op)}if(data.recipients.includes(before))loveRecipient.value=before;else if(data.recipients.includes(preferred))loveRecipient.value=preferred;loveSend.disabled=loveBusy||!data.recipients.length;
+const latest=data.latest_unread;if(notify&&latest&&latest.id!==lastToastId&&!(loveDialog.open&&loveTab==='history')){lastToastId=latest.id;showLoveToast(latest)}if(loveDialog.open&&loveTab==='history'){renderLoveHistory();if(data.unread&&!readBusy)queueMicrotask(markLoveRead)}
+}catch(e){if(loveDialog.open)loveMsg(e.message,true)}finally{loadingLove=false}}
+function openLove(tab){if(!d)return;loveMsg('');if(!loveDialog.open)loveDialog.showModal();setLoveTab(tab);if(tab==='history')loveToast.hidden=true;refreshLove(false)}
+el('miss-open').addEventListener('click',()=>openLove('send'));el('miss-history').addEventListener('click',()=>openLove('history'));el('love-inbox').addEventListener('click',()=>openLove('history'));loveToast.addEventListener('click',()=>openLove('history'));
+el('love-tab-send').addEventListener('click',()=>{loveMsg('');setLoveTab('send')});el('love-tab-history').addEventListener('click',()=>{loveMsg('');setLoveTab('history');refreshLove(false)});el('love-close').addEventListener('click',()=>{if(!loveBusy)loveDialog.close()});loveDialog.addEventListener('cancel',e=>{if(loveBusy)e.preventDefault()});
+loveSend.addEventListener('click',async()=>{if(!d||loveBusy||!loveRecipient.value)return;const recipient=loveRecipient.value;loveBusy=true;loveSend.disabled=true;loveRecipient.disabled=true;loveMsg('正在送出爱心…');try{await mediaRequest('/api/love?recipient='+encodeURIComponent(recipient),{method:'POST',headers:{'X-Oranlyu-Action':'media'}});loveMsg('已送给 '+accountName(recipient)+' ♡');const r=el('miss-open').getBoundingClientRect();document.dispatchEvent(new CustomEvent('oranlyu-love',{detail:{x:r.left+r.width/2,y:r.top+r.height/2,n:7}}));await refreshLove(false)}catch(e){loveMsg(e.message,true)}finally{loveBusy=false;loveRecipient.disabled=false;loveSend.disabled=!loveRecipient.value}});
+function startLove(){if(!d)return;dailyLove();if(loveTimer)clearInterval(loveTimer);refreshLove();loveTimer=setInterval(()=>{dailyLove();if(!document.hidden)refreshLove()},12000)}
+document.addEventListener('visibilitychange',()=>{if(d&&!document.hidden){dailyLove();refreshLove()}});
+if(d)startLove();
 
 window.addEventListener('hashchange',()=>route());if(d&&(location.hash.startsWith('#journey')||location.hash.startsWith('#album/')))route(true);
 

@@ -104,6 +104,9 @@ def media_db():
     try:
         db.execute("CREATE TABLE IF NOT EXISTS media (id TEXT PRIMARY KEY, album TEXT NOT NULL, filename TEXT NOT NULL, mime TEXT NOT NULL, bytes INTEGER NOT NULL, caption TEXT NOT NULL, created TEXT NOT NULL, uploader TEXT NOT NULL)")
         db.execute("CREATE TABLE IF NOT EXISTS media_likes (media_id TEXT NOT NULL REFERENCES media(id) ON DELETE CASCADE, username TEXT NOT NULL, created TEXT NOT NULL, PRIMARY KEY(media_id, username))")
+        db.execute("CREATE TABLE IF NOT EXISTS love_messages (id INTEGER PRIMARY KEY AUTOINCREMENT, sender TEXT NOT NULL, recipient TEXT NOT NULL, created TEXT NOT NULL, read_at TEXT)")
+        db.execute("CREATE INDEX IF NOT EXISTS love_inbox_idx ON love_messages(recipient, read_at, id)")
+        db.execute("CREATE INDEX IF NOT EXISTS love_sent_idx ON love_messages(sender, id)")
         db.execute("PRAGMA foreign_keys = ON")
         db.commit()
         yield db
@@ -264,3 +267,38 @@ def set_media_like(request: Request, file_id: str, liked: bool):
             db.execute("DELETE FROM media_likes WHERE media_id=? AND username=?", (file_id, user))
         names = [r["username"] for r in db.execute("SELECT username FROM media_likes WHERE media_id=? ORDER BY username", (file_id,))]
     return JSONResponse({"liked": user in names, "like_count": len(names), "liked_by": names}, headers=HEADERS)
+
+# Private, account-to-account "I miss you" messages.
+@app.get("/api/love")
+def love_inbox(request: Request):
+    user = require_user(request)
+    recipients = [name for name in ("orange", "charon", "family") if name != user and password(name)]
+    with media_db() as db:
+        rows = db.execute("SELECT id, sender, recipient, created, read_at FROM love_messages WHERE sender=? OR recipient=? ORDER BY id DESC LIMIT 100", (user, user)).fetchall()
+        unread = db.execute("SELECT COUNT(*) FROM love_messages WHERE recipient=? AND read_at IS NULL", (user,)).fetchone()[0]
+        newest = db.execute("SELECT id, sender FROM love_messages WHERE recipient=? AND read_at IS NULL ORDER BY id DESC LIMIT 1", (user,)).fetchone()
+    return JSONResponse({"recipients": recipients, "messages": [dict(r) for r in rows], "unread": unread, "latest_unread": dict(newest) if newest else None}, headers=HEADERS)
+
+@app.post("/api/love")
+def send_love(request: Request, recipient: str):
+    user = require_user(request, write=True)
+    if recipient == user or recipient not in ("orange", "charon", "family") or not password(recipient):
+        raise HTTPException(400, "请选择另一个有效账号。")
+    now = datetime.now(timezone.utc)
+    with media_db() as db:
+        db.execute("BEGIN IMMEDIATE")
+        last = db.execute("SELECT created FROM love_messages WHERE sender=? AND recipient=? ORDER BY id DESC LIMIT 1", (user, recipient)).fetchone()
+        if last and (now - datetime.fromisoformat(last["created"])).total_seconds() < 10:
+            raise HTTPException(429, "爱心已送达，请过10秒再发送。")
+        cursor = db.execute("INSERT INTO love_messages (sender, recipient, created) VALUES (?, ?, ?)", (user, recipient, now.isoformat()))
+        message = dict(db.execute("SELECT * FROM love_messages WHERE id=?", (cursor.lastrowid,)).fetchone())
+    return JSONResponse({"message": message}, status_code=201, headers=HEADERS)
+
+@app.put("/api/love/read")
+def read_love(request: Request, through: int):
+    user = require_user(request, write=True)
+    if through < 1:
+        raise HTTPException(400, "消息编号无效。")
+    with media_db() as db:
+        db.execute("UPDATE love_messages SET read_at=? WHERE recipient=? AND id<=? AND read_at IS NULL", (datetime.now(timezone.utc).isoformat(), user, through))
+    return JSONResponse({"ok": True}, headers=HEADERS)
