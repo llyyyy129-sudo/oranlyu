@@ -49,7 +49,7 @@ def home(request: Request):
     user = session_user(request)
     if not user:
         return render()
-    return render({"names": os.environ.get("FAMILY_NAMES", "我们"), "baby": os.environ.get("BABY_NAME", "宝宝"), "pet": os.environ.get("PET_NAME", "我们的伙伴"), "met": os.environ.get("MET_DATE", ""), "love": os.environ.get("LOVE_DATE", ""), "birth": os.environ.get("BIRTH_DATE", ""), "user": user, "trips": family_trips()})
+    return render({"names": os.environ.get("FAMILY_NAMES", "我们"), "baby": os.environ.get("BABY_NAME", "宝宝"), "pet": os.environ.get("PET_NAME", "我们的伙伴"), "met": os.environ.get("MET_DATE", ""), "love": os.environ.get("LOVE_DATE", ""), "birth": os.environ.get("BIRTH_DATE", ""), "user": user, "trips": family_trips(), "partner_birthday": os.environ.get("PARTNER_BIRTHDAY", "") if user in ("orange", "charon") else ""})
 
 @app.post("/login")
 async def login(request: Request):
