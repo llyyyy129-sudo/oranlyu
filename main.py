@@ -496,3 +496,55 @@ def romance_file(request: Request,file_id: str):
     if not path.is_file():
         raise HTTPException(404,"附件不存在。")
     return FileResponse(path,media_type=f["mime"],headers=HEADERS)
+
+# Birthday film is private, persistent and never committed to the public repository.
+BIRTHDAY_STORY_MAX=20*1024*1024
+def birthday_story_access(request, write=False):
+    user=require_user(request, write=write)
+    if user not in ("orange","charon") or (write and user!="orange"):
+        raise HTTPException(403,"无权访问生日故事。")
+    return user
+
+@app.get("/api/birthday-story/status")
+def birthday_story_status(request: Request):
+    birthday_story_access(request)
+    return JSONResponse({"ready":(storage()/"birthday-story.mp4").is_file()},headers=HEADERS)
+
+@app.get("/api/birthday-story/video")
+def birthday_story_video(request: Request):
+    birthday_story_access(request)
+    path=storage()/"birthday-story.mp4"
+    if not path.is_file():
+        raise HTTPException(404,"生日故事尚未上传。")
+    return FileResponse(path,media_type="video/mp4",headers=HEADERS)
+
+@app.post("/api/birthday-story/video")
+async def birthday_story_upload(request: Request):
+    birthday_story_access(request,write=True)
+    root=storage()
+    temp=root/("birthday-"+secrets.token_hex(12)+".part")
+    dest=root/"birthday-story.mp4"
+    size=0
+    first=bytearray()
+    try:
+        with temp.open("xb") as f:
+            async for chunk in request.stream():
+                size+=len(chunk)
+                if size>BIRTHDAY_STORY_MAX:
+                    raise HTTPException(413,"视频不能超过20 MB。")
+                if len(first)<64:
+                    first.extend(chunk[:64-len(first)])
+                f.write(chunk)
+        if size<32 or first[4:8]!=b"ftyp" or identify(bytes(first))!="video/mp4":
+            raise HTTPException(415,"请选择 MP4 生日视频。")
+        with media_db() as db:
+            db.execute("BEGIN IMMEDIATE")
+            used=db.execute("SELECT COALESCE(SUM(bytes),0) FROM media").fetchone()[0]+db.execute("SELECT COALESCE(SUM(bytes),0) FROM romance_files").fetchone()[0]
+            if used+size>MAX_STORAGE:
+                raise HTTPException(507,"存储空间不足。")
+            temp.replace(dest)
+        return JSONResponse({"ready":True},status_code=201,headers=HEADERS)
+    except OSError:
+        raise HTTPException(507,"视频保存失败。")
+    finally:
+        temp.unlink(missing_ok=True)
