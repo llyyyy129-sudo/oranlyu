@@ -1,10 +1,10 @@
 from pathlib import Path
-import os, json, time, hmac, hashlib, secrets, sqlite3, re
+import os, json, time, hmac, hashlib, secrets, sqlite3, re, base64, binascii
 from contextlib import contextmanager
 from datetime import datetime, timezone, timedelta
 from urllib.parse import parse_qs
 from fastapi import FastAPI, Request
-from fastapi.responses import HTMLResponse, RedirectResponse, JSONResponse, FileResponse
+from fastapi.responses import HTMLResponse, RedirectResponse, JSONResponse, FileResponse, Response
 from fastapi import HTTPException
 
 app = FastAPI(title="OranLyu", docs_url=None, redoc_url=None, openapi_url=None)
@@ -47,6 +47,22 @@ def family_trips():
 @app.get("/holiday-christmas.mp3", include_in_schema=False)
 def holiday_music():
     return FileResponse(ROOT / "holiday-christmas.mp3", media_type="audio/mpeg", headers={"Cache-Control": "public, max-age=86400", "X-Content-Type-Options": "nosniff", "X-Robots-Tag": "noindex, nofollow"})
+
+@app.get("/private/eve-greeting-photo", include_in_schema=False)
+def eve_greeting_photo(request: Request):
+    private_headers = {**HEADERS, "Cache-Control": "private, no-store", "Vary": "Cookie"}
+    if not session_user(request) or datetime.now(timezone(timedelta(hours=8))).strftime("%m-%d") != "12-24":
+        return Response(status_code=404, headers=private_headers)
+    try:
+        chunks = [os.environ.get(f"EVE_GREETING_PHOTO_{i:02d}", "") for i in range(1, 13)]
+        if not all(chunks):
+            return Response(status_code=503, headers=private_headers)
+        photo = base64.b64decode("".join(chunks), validate=True)
+        if len(photo) != 266696 or hashlib.sha256(photo).hexdigest() != "313a18a3b0c7440a9f9617993e5e726a0952b92379bbc4558e44d9140b42cc1c":
+            return Response(status_code=503, headers=private_headers)
+        return Response(photo, media_type="image/webp", headers=private_headers)
+    except (ValueError, binascii.Error):
+        return Response(status_code=503, headers=private_headers)
 
 @app.get("/")
 def home(request: Request):
