@@ -125,8 +125,8 @@ body[data-sky="birthday-pink"] .memory-grid .memory:nth-child(6)::after{content:
 @media(prefers-reduced-motion:reduce){body[data-sky="birthday-pink"] .memory-grid .memory{transition:none}body[data-sky="birthday-pink"] .memory-grid .memory:hover{transform:none}}
 
 /* Dec 24 / 25: a warm Christmas Eve, then a snowy Christmas morning. */
-html[data-sky="christmas-eve"]{background:#f8e6dd;color-scheme:light}
-body[data-sky="christmas-eve"]{--bg:#fff5ec;--ink:#4d2929;--sub:#795554;--accent:#a63140;--line:#e9c4ba;--paper:#fffaf5;--wash:#f5dcd5;--green:#41674d;color-scheme:light;background:radial-gradient(ellipse at 10% 3%,#fff9e5,transparent 52%),radial-gradient(ellipse at 95% 28%,#f4c6c3,transparent 52%),linear-gradient(150deg,#fff5e8,#f8e1d9 65%,#f6d0cb);background-attachment:fixed}
+html[data-sky="christmas-eve"]{background:#101324;color-scheme:dark}
+body[data-sky="christmas-eve"]{--bg:#141829;--ink:#f3e9e9;--sub:#b9b5ca;--accent:#d8a7b1;--line:#3c3c55;--paper:#202337;--wash:#2b293e;--green:#a9c4ba;color-scheme:dark;background:radial-gradient(ellipse at 12% 8%,#302339 0%,transparent 54%),radial-gradient(ellipse at 92% 20%,#202d47 0%,transparent 58%),linear-gradient(155deg,#1c1a2d,#101324 70%,#151724);background-attachment:fixed}
 html[data-sky="christmas-day"]{background:#143c35;color-scheme:light}
 body[data-sky="christmas-day"]{--bg:#f4f7ed;--ink:#263e34;--sub:#527063;--accent:#a22e3b;--line:#cbd9c9;--paper:#fffcf4;--wash:#e3eddf;--green:#1f5c44;color-scheme:light;background:radial-gradient(ellipse at 12% 0%,#fff9e3,transparent 50%),radial-gradient(ellipse at 95% 18%,#c3dcd1,transparent 50%),linear-gradient(145deg,#f6f7ed,#e7efdf 52%,#c9e1d6);background-attachment:fixed}
 body[data-holiday] .entry-letter{background:radial-gradient(ellipse at 15% 10%,#ab4150,#7b2537 65%,#521e2b);color:#fff3e2}
@@ -177,7 +177,7 @@ body[data-holiday="day"] .holiday-banner{background:linear-gradient(125deg,#1b56
 .holiday-banner-copy{flex:1;min-width:0}
 .holiday-fall{position:fixed;inset:0;z-index:3;pointer-events:none;overflow:hidden}
 .holiday-fall span{position:absolute;top:-28px;left:var(--x);color:#fff;opacity:var(--o);font-size:var(--s);text-shadow:0 0 4px #8daea980;animation:holiday-snow var(--t) linear var(--d) infinite;will-change:transform}
-body[data-holiday="eve"] .holiday-fall span{top:var(--y);color:#eab252;text-shadow:0 0 9px #d99942;animation:holiday-twinkle var(--t) ease-in-out var(--d) infinite alternate}
+body[data-holiday="eve"] .holiday-fall span{color:#e8eef8;text-shadow:0 0 4px #c5d8f253;animation:holiday-snow var(--t) linear var(--d) infinite}
 @keyframes holiday-snow{0%{transform:translate3d(-16px,-30px,0) rotate(0deg)}100%{transform:translate3d(50px,calc(100vh + 55px),0) rotate(260deg)}}
 @keyframes holiday-twinkle{from{opacity:.08;transform:scale(.75)}to{opacity:.55;transform:scale(1.18)}}
 #christmas-dialog{width:min(470px,calc(100% - 28px));max-height:calc(100dvh - 28px);margin:auto;overflow:auto;border:1px solid #e5c79c;border-radius:26px;padding:24px 20px 22px;background:radial-gradient(ellipse at 50% 24%,#326849,#194939 58%,#0b2c29);color:#fff5df;text-align:center;box-shadow:0 30px 110px #092a258a}
@@ -245,6 +245,58 @@ body[data-holiday="eve"] .holiday-fall span{top:var(--y);color:#eab252;text-shad
 @media(max-width:720px){#eve-dialog{padding:20px 16px 18px}.eve-stage{height:222px}.eve-stage:before{width:190px;height:190px}}
 @media(prefers-reduced-motion:reduce){#eve-dialog[open],.eve-stage:before,.eve-apple-arrive,#eve-dialog .eve-stage .holiday-apple,.eve-orbit,.eve-spark,.eve-message{animation:none}}
 
+
+/* A quieter Christmas Eve: midnight blue, mulled wine and gentle snow. */
+body[data-sky="christmas-eve"] .entry-letter{background:radial-gradient(ellipse at 21% 15%,#573044 0%,#38283b 55%,#241f35);color:#f3e9e9}
+body[data-sky="christmas-eve"] .entry-form-side{background:linear-gradient(145deg,#24263b,#1a1e32 75%)}
+body[data-sky="christmas-eve"] .entry-letter h1,body[data-sky="christmas-eve"] .entry-letter .entry-cn{color:#f4e9e7}
+body[data-sky="christmas-eve"] .entry-letter h1 em,body[data-sky="christmas-eve"] .entry-letter .eyebrow,body[data-sky="christmas-eve"] .entry-signature{color:#d6b9a8}
+body[data-sky="christmas-eve"] .entry-poem{color:#d6c5cb}
+body[data-sky="christmas-eve"] .entry-orbit{border-color:#cfb3b325}
+body[data-sky="christmas-eve"] .entry-form input::placeholder{color:#9995ac}
+body[data-sky="christmas-eve"] .button:not(.ghost){background:#8f4559;border-color:#a15c70;color:#fff3f0}
+body[data-sky="christmas-eve"] .button:not(.ghost):hover{background:#a15669}
+body[data-sky="christmas-eve"] .arch{background:radial-gradient(ellipse at 50% 33%,#543044,#33273e 64%,#20253a);border-color:#604759;box-shadow:16px 16px 0 #0e10217a}
+body[data-sky="christmas-eve"] .arch:before,body[data-sky="christmas-eve"] .arch:after{border-color:#bda5b12f}
+body[data-sky="christmas-eve"] .tag{box-shadow:0 8px 20px #0004}
+body[data-sky="christmas-eve"] .memory{background:linear-gradient(145deg,#30273b,#202437);border-color:#4a3a51;box-shadow:0 8px 24px #090b1880}
+body[data-sky="christmas-eve"] .memory:nth-child(even){background:linear-gradient(145deg,#2c2d43,#20263b);border-color:#3d425b}
+body[data-sky="christmas-eve"] .memory .symbol{background:#302b43;border-color:#504357;color:#d8a7b1}
+body[data-sky="christmas-eve"] .memory:after{border-color:#c8b3c12a;box-shadow:0 0 0 10px #c8b3c10d,0 0 0 22px #c8b3c109}
+body[data-sky="christmas-eve"] .daily-words,body[data-sky="christmas-eve"] .miss-panel,body[data-sky="christmas-eve"] .counter{box-shadow:0 7px 24px #090b185c}
+body[data-sky="christmas-eve"] .holiday-banner{background:linear-gradient(115deg,#542c40,#39283e 75%);border:1px solid #664354;box-shadow:0 8px 25px #0a0b1766}
+body[data-sky="christmas-eve"] .holiday-banner .eyebrow{color:#d3b3a2}
+body[data-sky="christmas-eve"] .holiday-banner p{color:#d9c5cd}
+body[data-sky="christmas-eve"] .holiday-banner .button{background:#784456;border:1px solid #a36b7c;color:#f8e8e9}
+body[data-sky="christmas-eve"] .starfield{opacity:.42}
+body[data-sky="christmas-eve"] .starfield i{background:#dbe3fd;box-shadow:0 0 6px #c3d5ff3d;animation-play-state:running}
+body[data-sky="christmas-eve"] .map-panel{background:#262b41}
+body[data-sky="christmas-eve"] .world-map>g:first-of-type{fill:#55586e;stroke:#35394c}
+body[data-sky="christmas-eve"] .pin-label{stroke:#262b41}
+body[data-sky="christmas-eve"] .map-pin .pin-dot{fill:#bd748a}
+body[data-sky="christmas-eve"] .map-pin .pin-halo{fill:#e2acaa22;stroke:#e2acaa55}
+body[data-sky="christmas-eve"] .detail-photo,body[data-sky="christmas-eve"] .media-item img{background:#252c40}
+body[data-sky="christmas-eve"] .postcard-art{background:linear-gradient(135deg,#4c3b50,#302b42);color:#f5c4bb}
+body[data-sky="christmas-eve"] .postcard-art[data-color=sage]{background:linear-gradient(135deg,#344a4a,#283742);color:#c5d9d1}
+body[data-sky="christmas-eve"] .postcard-art[data-color=rose]{background:linear-gradient(135deg,#51364c,#33283f);color:#efbac7}
+body[data-sky="christmas-eve"] .upload-pick{border-color:var(--line)}
+body[data-sky="christmas-eve"] .media-status.error,body[data-sky="christmas-eve"] .login .error,body[data-sky="christmas-eve"] .miss-feedback.error{color:#ffb2ae}
+body[data-sky="christmas-eve"] .media-actions .media-like[aria-pressed=true]{background:#4d2c40;border-color:#7c455e;color:#ffc3d1}
+body[data-sky="christmas-eve"] #eve-dialog{background:radial-gradient(ellipse at 50% 28%,#583044,#302439 61%,#1d2134);border-color:#725264;color:#f4e9e7;box-shadow:0 30px 110px #070811b5}
+body[data-sky="christmas-eve"] #eve-dialog::backdrop{background:#101324df;backdrop-filter:blur(7px)}
+body[data-sky="christmas-eve"] #eve-dialog .eyebrow{color:#d0b6a9}
+body[data-sky="christmas-eve"] #eve-dialog h2{color:#f4e9e7}
+body[data-sky="christmas-eve"] #eve-dialog p{color:#e2cfd3}
+body[data-sky="christmas-eve"] #eve-dialog .button{background:#8f4559;color:#fff1ed;border:1px solid #a76b7b}
+body[data-sky="christmas-eve"] .eve-stage{background:radial-gradient(ellipse at 50% 45%,#ac778b38 0,transparent 61%),linear-gradient(145deg,#30243b,#20263b);border-color:#a78fa23c}
+body[data-sky="christmas-eve"] .eve-stage:before{border-color:#c6abbb42;box-shadow:0 0 0 11px #e1b9d20e,0 0 0 24px #e1b9d206,inset 0 0 36px #e1b9d217}
+body[data-sky="christmas-eve"] .eve-orbit{border-color:#d2b6bc75;border-right-color:#c8c4d227;border-top-color:#d0b6be29}
+body[data-sky="christmas-eve"] .eve-spark{color:#dfd8e4;text-shadow:0 0 5px #c5cde057;animation:eve-spark-in 4.2s var(--d) ease-in-out infinite;filter:brightness(.74)}
+.eve-stage-snow{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.eve-stage-snow span{position:absolute;left:var(--x);top:-15px;color:#eff5ff;opacity:var(--o);font-size:var(--s);text-shadow:0 0 4px #aebedc40;animation:eve-snowfall var(--t) var(--d) linear infinite}
+@keyframes eve-snowfall{from{transform:translate3d(-7px,-10px,0) rotate(0deg)}to{transform:translate3d(23px,260px,0) rotate(170deg)}}
+@media(prefers-reduced-motion:reduce){.eve-stage-snow{display:none}body[data-sky="christmas-eve"] .eve-spark,body[data-sky="christmas-eve"] .starfield i{animation:none}}
+
 </style>
 </head>
 <body>
@@ -278,7 +330,7 @@ body[data-holiday="eve"] .holiday-fall span{top:var(--y);color:#eab252;text-shad
 <section class="album-page" id="album-view" hidden><a href="#memories" class="journey-back">← 返回我们的回忆</a><div class="album-header"><div class="album-header-copy"><span class="eyebrow">OUR LITTLE MOMENTS</span><h1 class="serif" id="album-heading" tabindex="-1"></h1><p class="muted">把每一个值得记住的瞬间收藏起来。</p></div><div id="album-header-actions" class="album-header-actions"></div></div><div id="album-content"></div></section>
 <section class="romance-page" id="romance-view" hidden><a href="#memories" class="journey-back">← 返回我们的回忆</a><div class="romance-intro"><div class="eyebrow">JUST BETWEEN YOU AND ME</div><h1 class="serif" id="romance-heading" tabindex="-1">我们的小浪漫。</h1><p class="muted">把日子过成一封慢慢写完的情书。</p></div><nav class="romance-tabs" id="romance-tabs" aria-label="浪漫空间"></nav><div id="romance-content"></div><p class="media-status" id="romance-status" role="status"></p></section>
 </main>
-<dialog id="eve-dialog" aria-labelledby="eve-title"><span class="eyebrow">CHRISTMAS EVE · 12.24</span><h2 class="serif" id="eve-title">平安夜快乐！</h2><div class="eve-stage" aria-hidden="true"><div class="eve-apple-arrive"><div class="holiday-apple"><div class="apple-stem"></div><div class="apple-leaf"></div><div class="apple-fruit"></div></div></div><div class="eve-orbit"></div><span class="eve-spark" style="--x:11%;--y:18%;--s:18px;--d:0s">✦</span><span class="eve-spark" style="--x:24%;--y:36%;--s:11px;--d:-0.43s">✧</span><span class="eve-spark" style="--x:39%;--y:11%;--s:15px;--d:-0.86s">·</span><span class="eve-spark" style="--x:61%;--y:13%;--s:10px;--d:-1.29s">✦</span><span class="eve-spark" style="--x:78%;--y:23%;--s:20px;--d:-1.72s">✧</span><span class="eve-spark" style="--x:87%;--y:45%;--s:12px;--d:-2.15s">·</span><span class="eve-spark" style="--x:16%;--y:72%;--s:10px;--d:0s">✦</span><span class="eve-spark" style="--x:33%;--y:84%;--s:18px;--d:-0.43s">✧</span><span class="eve-spark" style="--x:69%;--y:80%;--s:13px;--d:-0.86s">·</span><span class="eve-spark" style="--x:83%;--y:68%;--s:18px;--d:-1.29s">✦</span><span class="eve-spark" style="--x:9%;--y:49%;--s:12px;--d:-1.72s">✧</span><span class="eve-spark" style="--x:93%;--y:13%;--s:10px;--d:-2.15s">·</span><span class="eve-spark" style="--x:56%;--y:88%;--s:11px;--d:0s">✦</span><span class="eve-spark" style="--x:72%;--y:38%;--s:12px;--d:-0.43s">✧</span><span class="eve-spark" style="--x:22%;--y:13%;--s:9px;--d:-0.86s">·</span></div><p class="eve-message">送你一颗平安果，愿你岁岁平安。<br>愿我们一家人平安喜乐，永远相爱。<br>有你在，就是最好的圣诞礼物。</p><button class="button" type="button" id="eve-continue">收下平安果 ♡</button></dialog>
+<dialog id="eve-dialog" aria-labelledby="eve-title"><span class="eyebrow">CHRISTMAS EVE · 12.24</span><h2 class="serif" id="eve-title">平安夜快乐！</h2><div class="eve-stage" aria-hidden="true"><div class="eve-stage-snow"><span style="--x:0%;--s:7px;--o:0.24;--t:8s;--d:0s">❄</span><span style="--x:37.19%;--s:8px;--o:0.35;--t:9s;--d:-0.87s">·</span><span style="--x:74.38%;--s:9px;--o:0.46;--t:10s;--d:-1.74s">·</span><span style="--x:11.569999999999993%;--s:10px;--o:0.57;--t:11s;--d:-2.61s">❄</span><span style="--x:48.75999999999999%;--s:11px;--o:0.24;--t:12s;--d:-3.48s">·</span><span style="--x:85.94999999999999%;--s:12px;--o:0.35;--t:13s;--d:-4.35s">·</span><span style="--x:23.139999999999986%;--s:13px;--o:0.46;--t:14s;--d:-5.22s">❄</span><span style="--x:60.329999999999984%;--s:7px;--o:0.57;--t:15s;--d:-6.09s">·</span><span style="--x:97.51999999999998%;--s:8px;--o:0.24;--t:8s;--d:-6.96s">·</span><span style="--x:34.70999999999998%;--s:9px;--o:0.35;--t:9s;--d:-7.83s">❄</span><span style="--x:71.89999999999998%;--s:10px;--o:0.46;--t:10s;--d:-8.7s">·</span><span style="--x:9.089999999999975%;--s:11px;--o:0.57;--t:11s;--d:-9.57s">·</span><span style="--x:46.27999999999997%;--s:12px;--o:0.24;--t:12s;--d:-10.44s">❄</span><span style="--x:83.46999999999997%;--s:13px;--o:0.35;--t:13s;--d:-11.31s">·</span><span style="--x:20.659999999999968%;--s:7px;--o:0.46;--t:14s;--d:-12.18s">·</span><span style="--x:57.84999999999991%;--s:8px;--o:0.57;--t:15s;--d:-13.05s">❄</span></div><div class="eve-apple-arrive"><div class="holiday-apple"><div class="apple-stem"></div><div class="apple-leaf"></div><div class="apple-fruit"></div></div></div><div class="eve-orbit"></div><span class="eve-spark" style="--x:11%;--y:18%;--s:18px;--d:0s">✦</span><span class="eve-spark" style="--x:24%;--y:36%;--s:11px;--d:-0.43s">✧</span><span class="eve-spark" style="--x:39%;--y:11%;--s:15px;--d:-0.86s">·</span><span class="eve-spark" style="--x:61%;--y:13%;--s:10px;--d:-1.29s">✦</span><span class="eve-spark" style="--x:78%;--y:23%;--s:20px;--d:-1.72s">✧</span><span class="eve-spark" style="--x:87%;--y:45%;--s:12px;--d:-2.15s">·</span><span class="eve-spark" style="--x:16%;--y:72%;--s:10px;--d:0s">✦</span><span class="eve-spark" style="--x:33%;--y:84%;--s:18px;--d:-0.43s">✧</span><span class="eve-spark" style="--x:69%;--y:80%;--s:13px;--d:-0.86s">·</span><span class="eve-spark" style="--x:83%;--y:68%;--s:18px;--d:-1.29s">✦</span><span class="eve-spark" style="--x:9%;--y:49%;--s:12px;--d:-1.72s">✧</span><span class="eve-spark" style="--x:93%;--y:13%;--s:10px;--d:-2.15s">·</span><span class="eve-spark" style="--x:56%;--y:88%;--s:11px;--d:0s">✦</span><span class="eve-spark" style="--x:72%;--y:38%;--s:12px;--d:-0.43s">✧</span><span class="eve-spark" style="--x:22%;--y:13%;--s:9px;--d:-0.86s">·</span></div><p class="eve-message">送你一颗平安果，愿你岁岁平安。<br>愿我们一家人平安喜乐，永远相爱。<br>有你在，就是最好的圣诞礼物。</p><button class="button" type="button" id="eve-continue">收下平安果 ♡</button></dialog>
 <dialog id="christmas-dialog" aria-labelledby="christmas-title"><span class="eyebrow">A CHRISTMAS SURPRISE</span><h2 class="serif" id="christmas-title">Merry Christmas!</h2><div class="santa-stage" aria-hidden="true"><div class="santa-presents"></div><div class="santa-character"><div class="santa-shoe"></div><div class="santa-shoe right"></div><div class="santa-arm"><div class="santa-mitten"></div></div><div class="santa-body"></div><div class="santa-belt"></div><div class="santa-buckle"></div><div class="santa-arm wave"><div class="santa-mitten"></div></div><div class="santa-face"></div><div class="santa-beard"></div><div class="santa-eyes"></div><div class="santa-cheeks"></div><div class="santa-nose"></div><div class="santa-smile"></div><div class="santa-hat"></div><div class="santa-pom"></div></div></div><p id="christmas-wish">圣诞快乐！<br>今天也是我们在一起的纪念日。<br>愿以后的每一个圣诞，都和你一起过。</p><button class="button" type="button" id="christmas-continue">回到我们的小世界 ♡</button></dialog>
 <dialog id="birthday-dialog" class="birthday-dialog" aria-labelledby="birthday-title">
 <div class="birthday-sparkles" aria-hidden="true"></div>
@@ -575,8 +627,8 @@ function holidayRefresh(){
   document.querySelector('.holiday-fall')?.remove();
   if(mode&&!reduce.matches){
    const layer=node('div','holiday-fall');layer.setAttribute('aria-hidden','true');
-   const count=mode==='day'?(innerWidth<700?34:54):24;
-   for(let i=0;i<count;i++){const f=node('span','',mode==='day'?['❄','·','❅','·'][i%4]:['✦','·','✧'][i%3]);f.style.setProperty('--x',(i*37.19%100)+'%');f.style.setProperty('--y',(i*19.47%100)+'%');f.style.setProperty('--s',(8+i%13)+'px');f.style.setProperty('--o',(.42+(i%5)*.1).toString());f.style.setProperty('--t',(mode==='day'?9+i%11:2+i%4)+'s');f.style.setProperty('--d',(-i*.79)+'s');layer.append(f)}document.body.append(layer);
+   const count=mode==='day'?(innerWidth<700?34:54):(innerWidth<700?25:39);
+   for(let i=0;i<count;i++){const f=node('span','',mode==='day'?['❄','·','❅','·'][i%4]:['·','❄','·','❅','·'][i%5]);f.style.setProperty('--x',(i*37.19%100)+'%');f.style.setProperty('--y',(i*19.47%100)+'%');f.style.setProperty('--s',(mode==='day'?8+i%13:6+i%9)+'px');f.style.setProperty('--o',(mode==='day'?.42+(i%5)*.1:.26+(i%5)*.11).toString());f.style.setProperty('--t',(mode==='day'?9+i%11:13+i%13)+'s');f.style.setProperty('--d',(-i*.79)+'s');layer.append(f)}document.body.append(layer);
   }
   if(mode){
    const eve=mode==='eve';
@@ -635,7 +687,7 @@ window.addEventListener('hashchange',()=>route());if(d&&(location.hash.startsWit
  for(let i=0;i<92;i++){const s=document.createElement('i');s.style.left=(Math.random()*100)+'%';s.style.top=(Math.random()*100)+'%';s.style.setProperty('--s',(Math.random()>.92?2.8:1+Math.random()*1.2)+'px');s.style.setProperty('--o',(.25+Math.random()*.6).toFixed(2));s.style.setProperty('--t',(2+Math.random()*5)+'s');s.style.setProperty('--d',(-Math.random()*7)+'s');stars.append(s)}
  let choice='auto';try{const saved=localStorage.getItem('oranlyu_sky');if(['auto','day','night','candle'].includes(saved))choice=saved}catch(e){}
  select.value=choice;const birthdayDateFmt=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'});function isPinkDay(){const p=Object.fromEntries(birthdayDateFmt.formatToParts(new Date()).map(x=>[x.type,x.value]));return p.year==='2026'&&p.month==='12'&&p.day==='11'}const timeFmt=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Shanghai',hour:'2-digit',hourCycle:'h23'});
- function update(){const hour=Number(timeFmt.formatToParts(new Date()).find(p=>p.type==='hour').value),pink=isPinkDay(),holiday=document.body.dataset.holiday,night=choice==='candle'||choice==='night'||(choice==='auto'&&(hour>=19||hour<6)),mode=holiday==='eve'?'christmas-eve':holiday==='day'?'christmas-day':pink?'birthday-pink':night?'night':'day';document.body.dataset.sky=mode;document.body.dataset.candle=String(!holiday&&!pink&&choice==='candle');document.documentElement.dataset.sky=mode;select.disabled=!!holiday||pink;select.title=holiday?'圣诞限定主题，12月26日恢复原设置':pink?'Charon 生日限定粉色主题，12月12日恢复原设置':'';select.options[0].textContent=holiday==='eve'?'平安夜·苹果红':holiday==='day'?'圣诞节·雪花':pink?'生日限定·樱花粉':night?'自动·星空':'自动·日间';select.value=holiday||pink?'auto':choice;document.querySelector('meta[name=theme-color]')?.setAttribute('content',holiday==='eve'?'#f8e6dd':holiday==='day'?'#143c35':pink?'#f9e2eb':night?'#101525':'#f8f3ed')}
+ function update(){const hour=Number(timeFmt.formatToParts(new Date()).find(p=>p.type==='hour').value),pink=isPinkDay(),holiday=document.body.dataset.holiday,night=choice==='candle'||choice==='night'||(choice==='auto'&&(hour>=19||hour<6)),mode=holiday==='eve'?'christmas-eve':holiday==='day'?'christmas-day':pink?'birthday-pink':night?'night':'day';document.body.dataset.sky=mode;document.body.dataset.candle=String(!holiday&&!pink&&choice==='candle');document.documentElement.dataset.sky=mode;select.disabled=!!holiday||pink;select.title=holiday?'圣诞限定主题，12月26日恢复原设置':pink?'Charon 生日限定粉色主题，12月12日恢复原设置':'';select.options[0].textContent=holiday==='eve'?'平安夜·雪夜':holiday==='day'?'圣诞节·雪花':pink?'生日限定·樱花粉':night?'自动·星空':'自动·日间';select.value=holiday||pink?'auto':choice;document.querySelector('meta[name=theme-color]')?.setAttribute('content',holiday==='eve'?'#101324':holiday==='day'?'#143c35':pink?'#f9e2eb':night?'#101525':'#f8f3ed')}
  select.addEventListener('change',()=>{choice=select.value;try{localStorage.setItem('oranlyu_sky',choice)}catch(e){}update()});update();setInterval(update,1000);document.addEventListener('visibilitychange',update);window.addEventListener('pageshow',update);
 })();
 </script>
