@@ -217,6 +217,34 @@ body[data-holiday="eve"] .holiday-fall span{top:var(--y);color:#eab252;text-shad
 @media(max-width:720px){body[data-holiday] .entry-letter>.entry-holiday-art{right:11px;bottom:12px;transform:scale(.42) rotate(8deg)}body[data-holiday] .entry-letter h1{font-size:clamp(48px,12vw,75px)}body[data-holiday] .holiday-hero-art{height:128px;transform:scale(.85)}body[data-holiday] .memory .symbol{width:41px;height:41px}body[data-holiday] .memory .symbol svg{width:25px;height:25px}.holiday-banner{gap:12px;padding:17px 15px;flex-wrap:wrap}.holiday-banner .button{font-size:12px;margin-left:auto}.holiday-banner .holiday-banner-icon{font-size:30px}.santa-stage{height:226px}}
 @media(prefers-reduced-motion:reduce){.holiday-fall{display:none}.holiday-apple,.holiday-tree,.tree-ball,#christmas-dialog[open],.santa-character,.santa-arm.wave,.santa-stage:before{animation:none}.santa-character{transform:translateX(-50%)}}
 
+
+/* Christmas Eve: a special apple and gold starlight welcome, shown after login. */
+#eve-dialog{width:min(475px,calc(100% - 28px));max-height:calc(100dvh - 28px);margin:auto;overflow:auto;isolation:isolate;position:fixed;text-align:center;padding:24px 20px 22px;border:1px solid #e3b982;border-radius:28px;color:#fff5e4;background:radial-gradient(ellipse at 50% 30%,#ba4c52,#8c2e3d 55%,#571d2e);box-shadow:0 30px 110px #36121d9c}
+#eve-dialog::backdrop{background:#361523d9;backdrop-filter:blur(8px)}
+#eve-dialog[open]{animation:eve-dialog-in .65s ease both}
+#eve-dialog .eyebrow{color:#ffdb93;letter-spacing:.24em}
+#eve-dialog h2{font-size:clamp(32px,7vw,46px);line-height:1.1;margin:5px 0 0;color:#fff8ea}
+#eve-dialog p{font-size:14px;line-height:1.75;color:#fff0d8}
+#eve-dialog .button{margin-top:17px;background:#fff0d3;color:#883344;border:0;padding:11px 26px}
+.eve-stage{position:relative;isolation:isolate;overflow:hidden;height:238px;margin:12px auto 15px;border:1px solid #f9de9649;border-radius:22px;background:radial-gradient(ellipse at 50% 45%,#ffca785e 0,transparent 61%),linear-gradient(145deg,#8a303f,#6a2036)}
+.eve-stage:before{content:"";position:absolute;left:50%;top:48%;width:210px;height:210px;transform:translate(-50%,-50%);border:1px solid #ffe0a27a;border-radius:50%;box-shadow:0 0 0 11px #ffdc9b12,0 0 0 24px #ffdc9b0a,inset 0 0 36px #ffcf7940;animation:eve-halo 3.8s ease-in-out infinite}
+.eve-stage:after{content:"";position:absolute;z-index:-1;left:50%;bottom:13px;width:160px;height:18px;background:#45132380;filter:blur(7px);border-radius:50%;transform:translateX(-50%)}
+.eve-apple-arrive{position:absolute;z-index:2;inset:0;display:grid;place-items:center;padding-bottom:8px;animation:eve-apple-in 2.35s cubic-bezier(.18,.72,.2,1) both}
+#eve-dialog .eve-stage .holiday-apple{display:block;transform:scale(1.16);animation:eve-apple-hover 3s 2.4s ease-in-out infinite;filter:drop-shadow(0 16px 12px #44101c64)}
+#eve-dialog .apple-fruit{box-shadow:inset -8px -9px 18px #64112d65,inset 5px 3px 8px #fff8b66b}
+.eve-orbit{position:absolute;z-index:3;width:230px;height:86px;top:50%;left:50%;border:1px solid #ffd799b0;border-right-color:#fff5cd26;border-top-color:#fff5cd48;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%) rotate(-22deg);animation:eve-orbit-in 2.1s .2s ease both}
+.eve-spark{position:absolute;left:var(--x);top:var(--y);color:#ffe9ae;font-size:var(--s);line-height:1;text-shadow:0 0 10px #ffcf6e;z-index:4;pointer-events:none;animation:eve-spark-in 2.8s var(--d) ease-in-out infinite}
+.eve-message{animation:eve-message-in .85s 2s both}
+@keyframes eve-dialog-in{from{opacity:0;transform:translateY(15px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes eve-apple-in{0%{opacity:0;transform:translateY(25px) scale(.08) rotate(-90deg)}25%{opacity:1}70%{transform:translateY(-7px) scale(1.08) rotate(5deg)}100%{opacity:1;transform:none}}
+@keyframes eve-apple-hover{0%,100%{transform:scale(1.16) translateY(0)}50%{transform:scale(1.16) translateY(-5px)}}
+@keyframes eve-orbit-in{from{opacity:0;transform:translate(-50%,-50%) rotate(-110deg) scale(.38)}to{opacity:1;transform:translate(-50%,-50%) rotate(-22deg) scale(1)}}
+@keyframes eve-halo{0%,100%{opacity:.55;transform:translate(-50%,-50%) scale(.95)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.07)}}
+@keyframes eve-spark-in{0%,100%{opacity:.18;transform:translateY(3px) scale(.65) rotate(-10deg)}48%{opacity:1;transform:translateY(-6px) scale(1.15) rotate(10deg)}}
+@keyframes eve-message-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:720px){#eve-dialog{padding:20px 16px 18px}.eve-stage{height:222px}.eve-stage:before{width:190px;height:190px}}
+@media(prefers-reduced-motion:reduce){#eve-dialog[open],.eve-stage:before,.eve-apple-arrive,#eve-dialog .eve-stage .holiday-apple,.eve-orbit,.eve-spark,.eve-message{animation:none}}
+
 </style>
 </head>
 <body>
@@ -250,6 +278,7 @@ body[data-holiday="eve"] .holiday-fall span{top:var(--y);color:#eab252;text-shad
 <section class="album-page" id="album-view" hidden><a href="#memories" class="journey-back">← 返回我们的回忆</a><div class="album-header"><div class="album-header-copy"><span class="eyebrow">OUR LITTLE MOMENTS</span><h1 class="serif" id="album-heading" tabindex="-1"></h1><p class="muted">把每一个值得记住的瞬间收藏起来。</p></div><div id="album-header-actions" class="album-header-actions"></div></div><div id="album-content"></div></section>
 <section class="romance-page" id="romance-view" hidden><a href="#memories" class="journey-back">← 返回我们的回忆</a><div class="romance-intro"><div class="eyebrow">JUST BETWEEN YOU AND ME</div><h1 class="serif" id="romance-heading" tabindex="-1">我们的小浪漫。</h1><p class="muted">把日子过成一封慢慢写完的情书。</p></div><nav class="romance-tabs" id="romance-tabs" aria-label="浪漫空间"></nav><div id="romance-content"></div><p class="media-status" id="romance-status" role="status"></p></section>
 </main>
+<dialog id="eve-dialog" aria-labelledby="eve-title"><span class="eyebrow">CHRISTMAS EVE · 12.24</span><h2 class="serif" id="eve-title">平安夜快乐！</h2><div class="eve-stage" aria-hidden="true"><div class="eve-apple-arrive"><div class="holiday-apple"><div class="apple-stem"></div><div class="apple-leaf"></div><div class="apple-fruit"></div></div></div><div class="eve-orbit"></div><span class="eve-spark" style="--x:11%;--y:18%;--s:18px;--d:0s">✦</span><span class="eve-spark" style="--x:24%;--y:36%;--s:11px;--d:-0.43s">✧</span><span class="eve-spark" style="--x:39%;--y:11%;--s:15px;--d:-0.86s">·</span><span class="eve-spark" style="--x:61%;--y:13%;--s:10px;--d:-1.29s">✦</span><span class="eve-spark" style="--x:78%;--y:23%;--s:20px;--d:-1.72s">✧</span><span class="eve-spark" style="--x:87%;--y:45%;--s:12px;--d:-2.15s">·</span><span class="eve-spark" style="--x:16%;--y:72%;--s:10px;--d:0s">✦</span><span class="eve-spark" style="--x:33%;--y:84%;--s:18px;--d:-0.43s">✧</span><span class="eve-spark" style="--x:69%;--y:80%;--s:13px;--d:-0.86s">·</span><span class="eve-spark" style="--x:83%;--y:68%;--s:18px;--d:-1.29s">✦</span><span class="eve-spark" style="--x:9%;--y:49%;--s:12px;--d:-1.72s">✧</span><span class="eve-spark" style="--x:93%;--y:13%;--s:10px;--d:-2.15s">·</span><span class="eve-spark" style="--x:56%;--y:88%;--s:11px;--d:0s">✦</span><span class="eve-spark" style="--x:72%;--y:38%;--s:12px;--d:-0.43s">✧</span><span class="eve-spark" style="--x:22%;--y:13%;--s:9px;--d:-0.86s">·</span></div><p class="eve-message">送你一颗平安果，愿你岁岁平安。<br>愿我们一家人平安喜乐，永远相爱。<br>有你在，就是最好的圣诞礼物。</p><button class="button" type="button" id="eve-continue">收下平安果 ♡</button></dialog>
 <dialog id="christmas-dialog" aria-labelledby="christmas-title"><span class="eyebrow">A CHRISTMAS SURPRISE</span><h2 class="serif" id="christmas-title">Merry Christmas!</h2><div class="santa-stage" aria-hidden="true"><div class="santa-presents"></div><div class="santa-character"><div class="santa-shoe"></div><div class="santa-shoe right"></div><div class="santa-arm"><div class="santa-mitten"></div></div><div class="santa-body"></div><div class="santa-belt"></div><div class="santa-buckle"></div><div class="santa-arm wave"><div class="santa-mitten"></div></div><div class="santa-face"></div><div class="santa-beard"></div><div class="santa-eyes"></div><div class="santa-cheeks"></div><div class="santa-nose"></div><div class="santa-smile"></div><div class="santa-hat"></div><div class="santa-pom"></div></div></div><p id="christmas-wish">圣诞快乐！<br>今天也是我们在一起的纪念日。<br>愿以后的每一个圣诞，都和你一起过。</p><button class="button" type="button" id="christmas-continue">回到我们的小世界 ♡</button></dialog>
 <dialog id="birthday-dialog" class="birthday-dialog" aria-labelledby="birthday-title">
 <div class="birthday-sparkles" aria-hidden="true"></div>
@@ -318,7 +347,7 @@ form.addEventListener('submit',async e=>{
    const root=document.documentElement;const previous=root.style.scrollBehavior;root.style.scrollBehavior='auto';window.scrollTo(0,0);root.style.scrollBehavior=previous;
    if(location.hash)history.replaceState(null,'',location.pathname+location.search);
    await nextFrame();wrap.classList.add('is-entering');wrap.classList.remove('is-arriving');await sleep(900);wrap.classList.remove('is-entering');
-   if(!holidayDialog.open)el('names').focus({preventScroll:true});holidayRefresh();openChristmas(true);
+   if(!holidayDialog.open&&!eveDialog.open)el('names').focus({preventScroll:true});holidayRefresh();openHolidayWelcome(true);
  }catch(e){wrap.classList.remove('is-leaving','is-arriving','is-entering');error.textContent='暂时无法登录，请检查网络后再试。'}
  finally{switching=false;submit.disabled=false;submit.textContent='开启我们的回忆'}
 });
@@ -520,21 +549,24 @@ for(let i=0;i<32;i++){const f=node('span','',['♡','✦','·','✧'][i%4]);f.st
 
 
 
-const holidayDialog=el('christmas-dialog'),holidayBanner=el('holiday-banner');let holidayTimer=null,holidaySeen='',holidayLast=null;
+const holidayDialog=el('christmas-dialog'),eveDialog=el('eve-dialog'),holidayBanner=el('holiday-banner');let holidayTimer=null,holidaySeen='',holidayLast=null;
 const holidayEntry=el('entry-title'),holidayHero=document.querySelector('.hero-copy h1'),holidayHeroEyebrow=document.querySelector('.hero-copy .eyebrow'),holidayEntryCn=document.querySelector('.entry-cn'),holidayEntryPoem=document.querySelector('.entry-poem'),holidayEntrySignature=document.querySelector('.entry-signature'),holidayTag=document.querySelector('.hero-art .tag'),holidayArtLabel=document.querySelector('.art-center strong'),holidayArtSub=document.querySelector('.art-center small');
 const holidayOriginal=[holidayEntry.innerHTML,holidayHero.innerHTML,holidayHeroEyebrow.textContent,holidayEntryCn.textContent,holidayEntryPoem.innerHTML,holidayEntrySignature.textContent,holidayTag.textContent,holidayArtLabel.textContent,holidayArtSub.textContent];
-function openChristmas(replay=false){
- if(!d||holidayMode()!=='day'||holidayDialog.open||birthdayDialogOpen())return;
- const key='oranlyu_christmas_'+d.user+'_'+calendar();
+function openHolidayWelcome(replay=false){
+ const mode=holidayMode(),dialog=mode==='eve'?eveDialog:holidayDialog;
+ if(!d||!mode||dialog.open||birthdayDialogOpen())return;
+ const other=mode==='eve'?holidayDialog:eveDialog;if(other.open)other.close();
+ const key='oranlyu_'+(mode==='eve'?'christmas_eve':'christmas')+'_'+d.user+'_'+calendar();
  if(!replay&&holidaySeen===key)return;
  if(!replay){try{if(sessionStorage.getItem(key)==='1'){holidaySeen=key;return}}catch(e){}}
  holidaySeen=key;try{sessionStorage.setItem(key,'1')}catch(e){}
- holidayDialog.showModal();el('christmas-continue').focus({preventScroll:true});
- clearTimeout(holidayTimer);holidayTimer=setTimeout(()=>{if(holidayDialog.open)holidayDialog.close()},reduce.matches?7000:8000);
+ dialog.showModal();el(mode==='eve'?'eve-continue':'christmas-continue').focus({preventScroll:true});
+ clearTimeout(holidayTimer);holidayTimer=setTimeout(()=>{if(dialog.open)dialog.close()},reduce.matches?7000:8000);
 }
+el('eve-continue').addEventListener('click',()=>eveDialog.close());
 el('christmas-continue').addEventListener('click',()=>holidayDialog.close());
-el('christmas-replay').addEventListener('click',()=>openChristmas(true));
-holidayDialog.addEventListener('close',()=>{clearTimeout(holidayTimer);holidayTimer=null;});
+el('christmas-replay').addEventListener('click',()=>openHolidayWelcome(true));
+for(const dialog of [eveDialog,holidayDialog])dialog.addEventListener('close',()=>{if(!eveDialog.open&&!holidayDialog.open){clearTimeout(holidayTimer);holidayTimer=null;}});
 function holidayRefresh(){
  const mode=holidayMode();
  if(mode!==holidayLast){
@@ -561,13 +593,13 @@ function holidayRefresh(){
    el('holiday-banner-kicker').textContent=eve?'CHRISTMAS EVE · 12.24':'CHRISTMAS · OUR ANNIVERSARY · 12.25';
    el('holiday-banner-title').textContent=eve?'平安夜快乐！':'圣诞快乐，纪念日快乐！';
    el('holiday-banner-message').textContent=eve?'愿我们和家人岁岁平安，年年相爱。':'从那一年的圣诞节，到往后的每一年，我们一直在一起。';
-   el('christmas-replay').hidden=eve;
+   el('christmas-replay').hidden=false;el('christmas-replay').textContent=eve?'再收一颗平安果 ♡':'再看圣诞惊喜';
   } else {
    holidayEntry.innerHTML=holidayOriginal[0];holidayHero.innerHTML=holidayOriginal[1];holidayHeroEyebrow.textContent=holidayOriginal[2];holidayEntryCn.textContent=holidayOriginal[3];holidayEntryPoem.innerHTML=holidayOriginal[4];holidayEntrySignature.textContent=holidayOriginal[5];holidayTag.textContent=holidayOriginal[6];holidayArtLabel.textContent=holidayOriginal[7];holidayArtSub.textContent=holidayOriginal[8];
   }
  }
  holidayBanner.hidden=!mode||!d;
- if(mode==='day'&&d&&!switching&&!document.hidden)openChristmas();else if(mode!=='day'&&holidayDialog.open)holidayDialog.close();
+ if(mode!=='day'&&holidayDialog.open)holidayDialog.close();if(mode!=='eve'&&eveDialog.open)eveDialog.close();if(mode&&d&&!switching&&!document.hidden)openHolidayWelcome();
 }
 holidayRefresh();setInterval(holidayRefresh,1000);document.addEventListener('visibilitychange',holidayRefresh);window.addEventListener('pageshow',holidayRefresh);
 
