@@ -313,7 +313,10 @@ body[data-sky="christmas-eve"] .eve-spark{color:#dfd8e4;text-shadow:0 0 5px #c5c
 /* 2027 New Year: a quiet midnight sky, champagne light and fireworks. */
 html[data-sky="newyear"]{background:#080e20;color-scheme:dark}
 body[data-sky="newyear"]{--bg:#11182b;--ink:#f1ece8;--sub:#acb4cc;--accent:#d4b99b;--line:#323b56;--paper:#172137;--wash:#23283f;--green:#9ebdb1;color-scheme:dark;background:radial-gradient(ellipse at 18% 8%,#252840 0%,transparent 51%),radial-gradient(ellipse at 88% 28%,#1c3154 0%,transparent 56%),linear-gradient(152deg,#101629,#0a1022 70%,#10182c);background-attachment:fixed}
-body[data-sky="newyear"] .entry-holiday-art,body[data-sky="newyear"] .holiday-hero-art{display:none}
+body[data-sky="newyear"] .entry-letter>.entry-holiday-art,body[data-sky="newyear"] .holiday-hero-art{display:none!important}
+body[data-sky="newyear"] .newyear-inline-art .ny-burst:last-child{animation:ny-softglow 6s ease-in-out infinite alternate;opacity:.44;transform:scale(1.65)}
+@keyframes ny-softglow{from{opacity:.25;transform:scale(1.58)}to{opacity:.57;transform:scale(1.74)}}
+@media(prefers-reduced-motion:reduce){body[data-sky="newyear"] .newyear-inline-art .ny-burst:last-child{animation:none;opacity:.42;transform:scale(1.65)}}
 body[data-sky="newyear"] .entry-screen{border-color:#39435f;box-shadow:0 18px 70px #02061258}
 body[data-sky="newyear"] .entry-letter{background:radial-gradient(ellipse at 75% 16%,#3b3c5d88,transparent 47%),linear-gradient(145deg,#223252,#182641 46%,#121a31);color:#f0eae6}
 body[data-sky="newyear"] .entry-form-side{background:linear-gradient(145deg,#19243a,#11192d)}
