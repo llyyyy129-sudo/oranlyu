@@ -44,6 +44,10 @@ def family_trips():
     except (ValueError, TypeError):
         return []
 
+@app.get("/newyear-2027.mp3", include_in_schema=False)
+def newyear_2027_music():
+    return FileResponse(ROOT / "newyear-2027.mp3", media_type="audio/mpeg", headers={"Cache-Control": "public, max-age=86400", "X-Content-Type-Options": "nosniff", "X-Robots-Tag": "noindex, nofollow"})
+
 @app.get("/holiday-christmas.mp3", include_in_schema=False)
 def holiday_music():
     return FileResponse(ROOT / "holiday-christmas.mp3", media_type="audio/mpeg", headers={"Cache-Control": "public, max-age=86400", "X-Content-Type-Options": "nosniff", "X-Robots-Tag": "noindex, nofollow"})
